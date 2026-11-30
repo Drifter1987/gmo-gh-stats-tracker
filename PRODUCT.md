@@ -5,7 +5,7 @@ A single-file register for a person's several GitHub identities.
 ## The surface
 
 One local HTML document that turns public GitHub profiles into a printed-style
-statement: combined stars, followers, repository counts, a 30-day activity
+statement: stars on the latest 100 public repositories, followers, repository counts, a 30-day activity
 tally, language holdings and per-account sheets. A local passphrase gates the
 register, and everything is kept in this browser. No build, server, framework or
 network account is needed; the file opens by double-click or from any static
@@ -24,17 +24,19 @@ host.
 
 - Public data comes from `api.github.com` only. The app never asks for a GitHub
   password and never writes to GitHub.
-- Stars, followers and repository counts are the latest values GitHub reports.
+- Stars are summed from the 100 most recently updated public repositories per account; followers and repository counts come from the profile GitHub reports.
 - Activity is a floor, not a total: the 30 most recent public events per
   account. The interface says so.
-- Language holdings are GitHub's primary-language counts for public
-  repositories. Fifteen repos with a primary language is stated as such.
+- Language holdings and combined stars cover the 100 most recently updated
+  public repositories per account, as the API page reports them. A count of
+  repositories with a primary language is stated as such.
 - The passphrase is a local gate, not a GitHub sign-in. It is stretched with
   PBKDF2-SHA-256 and remains in this browser.
 - A personal access token is optional, memory-only, and lost on reload. It only
-  raises the API rate limit and reveals private repositories. GitHub's anonymous
-  quota is 60 calls an hour per IP, shared by sync and verification, not a cap
-  per account; a token raises it to 5,000.
+  raises the API rate limit; the app reads public endpoints, so private
+  repositories do not appear. GitHub's anonymous quota is 60 calls an hour per
+  IP, shared by sync and verification, not a cap per account; a token raises it
+  to 5,000.
 - Sync is manual. Nothing polls. The last-sync time is always visible, and API
   quota is shown in postage-meter form with the remaining count.
 - Saved profiles are local snapshots, not another account system: they share the

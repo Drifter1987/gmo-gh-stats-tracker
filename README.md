@@ -2,8 +2,8 @@
 
 **A single-file, local-first register for your several GitHub identities.**
 
-Combined stars, followers, repository counts, a 30-day activity tally and
-language holdings — rendered as a printed family statement. One `index.html`,
+Stars on the latest 100 public repositories, followers, repository counts, a
+30-day activity tally and language holdings — rendered as a printed family statement. One `index.html`,
 no build step, no server, no account of its own.
 
 Open it, set a local passphrase, add the GitHub handles you want to keep an eye
@@ -13,10 +13,10 @@ on, and the register keeps the latest public numbers in this browser.
 
 - **One ledger for several accounts.** Add any public GitHub handle and mark it
   Personal, Work, Client, Org or Bot. Search and filter the ledger.
-- **A statement, not a dashboard.** Combined stars are set as an amount, with
+- **A statement, not a dashboard.** Stars on the latest 100 repositories are set as an amount, with
   the amount in words and an engraved seal drawn from the account's own
   numbers. No cards floating in space, no gradients.
-- **Readings per account.** Stars, followers, public repositories, the last
+- **Readings per account.** Stars in the latest 100 repositories, followers, public repositories, the last
   sync time and a 30-day activity tally from each account's 30 most recent
   public events — a floor, not a total, and the interface says so.
 - **Reports.** Activity over the last 30 days and holdings by primary
@@ -48,16 +48,17 @@ on, and the register keeps the latest public numbers in this browser.
 - The passphrase is a local gate, not a GitHub sign-in. It cannot be recovered;
   if it is lost, the register can only be reset.
 - An optional personal access token is held in memory only, is never stored,
-  and disappears on reload. It exists to raise the API rate limit (and to
-  include private repositories).
+  and disappears on reload. It exists to raise the API rate limit; the app
+  reads GitHub's public endpoints, so private repositories do not appear.
 
 ## The 60-call postage meter
 
 GitHub's unauthenticated API allows **60 requests an hour per IP address**,
 shared by syncing and handle checks — not a limit per account and not something
-this app imposes. A sync normally costs up to 3 calls per account (user,
-repositories, public events). The meter in the rail shows what is left this
-hour.
+this app imposes. A sync normally costs 3 calls per account (user, repositories,
+public events). The repository read covers the 100 most recently updated public
+repositories, so stars and language holdings are capped at that page per
+account. The meter in the rail shows what is left this hour.
 
 To raise the limit to **5,000 requests an hour**, paste a
 [fine-grained personal access token](https://github.com/settings/tokens) into

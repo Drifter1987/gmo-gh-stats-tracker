@@ -24,8 +24,11 @@ switches, a translucent sidebar and, at phone width, a bottom tab bar. The
 engraved seal becomes a ring mark in the same inks. It follows the device's
 light/dark setting: light is Paper's sage stock with `#eef0e8` groups; dark is
 Dusk's `#0a1411` stock with `#101d18` groups, mint `#93cbb7` and vermilion
-`#e06a4e`. The theme-color follows the same scheme. The print themes are
-untouched; turning the switch off returns to the last plate.
+`#e06a4e`. The skin carries no palette of its own beyond the two daylight
+seal inks, which reuse the brand green and vermilion: `data-plate` points iOS
+at the existing Paper or Dusk tokens, so the brand values have one source. The
+theme-color follows the same scheme. The print themes are untouched; turning
+the switch off returns to the last plate.
 
 - Two plates and one accent, plus semantic washes for error/notice.
 - Square corners. No cards floating in space, no gradients, no glass, no blue-gray
@@ -38,9 +41,11 @@ untouched; turning the switch off returns to the last plate.
 ## 2. Material and colour
 
 Tokens are semantic aliases, not raw hex in components. The dark theme is
-`html` default; `html[data-theme="paper"]` is the alternate. `color-scheme`,
-`meta[theme-color]`, caret, selection, scrollbars and autofill follow the
-active theme.
+`html` default; `html[data-plate="paper"]` selects the alternate palette.
+`data-theme` names the skin (`dusk`, `paper`, `ios`); `data-plate` names the
+palette that skin wears (Paper for the paper skin and for iOS in daylight;
+Dusk for dusk and for iOS in dark). `color-scheme`, `meta[theme-color]`,
+caret, selection, scrollbars and autofill follow the active theme.
 
 | Token | Dusk (default) | Paper |
 |---|---|---|
@@ -132,8 +137,13 @@ The amount in words is lowercase to read as a second, quieter statement.
   green plate with seal, name, handle and role. Facts are a definition grid,
   followed by profile, organisations, repositories, readings and note. The
   footer is outside the scrolling body, always visible, with GitHub / Sync now /
-  Remove. The body scrolls vertically only; no horizontal scroll and no native
-  scrollbar arrow buttons. Escape and the focused close button both exit.
+  Remove. Removal still asks for confirmation, then opens one ten-second Undo
+  card. Each pending removal is a line in that card with its own Undo and
+  timer, so a second removal adds a line rather than another toast and each
+  line expires on its own. The card is separate from status toasts: a sync
+  finishing or a save cannot replace it or end a window early. Expiry removes
+  only that line; locking clears them all. The body scrolls vertically only; no horizontal scroll and no
+  native scrollbar arrow buttons. Escape and the focused close button both exit.
 - **Add** is an inline panel under the toolbar, not a modal. At desk the handle
   field is followed by identity buttons; at mobile it is a full-width column
   and the token form becomes a full-width field, then Apply and Clear side by
@@ -195,9 +205,11 @@ The amount in words is lowercase to read as a second, quieter statement.
 - **Gate**: setup and unlock share one page. The setup paragraph explains the
   local gate, PBKDF2 and 30-day option; the unlock shows the holder name and
   register number. Both are Dusk by default. No GitHub sign-in language.
-- **Empty**: `No accounts on the register yet.` plus `Add account`; no
-  illustration. Search-empty: `No accounts match “…”` with `Clear filters`.
-  First-run: the gate, then an empty statement with one clear next action.
+- **First run**: no accounts, or accounts on file but none read, replaces the
+  statement with a three-step start sheet — Add a handle, Sync, Read — marking
+  the current step and offering its one action. The zero band, ledger and
+  reports stay hidden until at least one account has been read. Search-empty:
+  `No accounts match “…”` with `Clear filters`.
 - **404**: `That page is not in this register.` with `Go to statement`. Do not
   pretend a failed lookup is an empty register.
 - **Theme**: applying Dusk/Paper is instant, persists, updates
@@ -261,6 +273,8 @@ and leaves the final state. No glow, no parallax, no page-load sequence.
 - `aria-busy` on sync; `aria-live` on status and toasts; error text is wired with
   `aria-describedby` where the field is present. `aria-label` on the icon-only
   mobile lock. Search has `/` as a shortcut only outside fields and sheets.
+- Toasts can carry one action. The removal Undo is a real button with an
+  explicit label and a 44px target on coarse pointers.
 - Mobile inputs are 16px to avoid iOS zoom; coarse-pointer targets are at least
   44px base / 40px small / 36px icon.
 - The import input is visually hidden but its label is focusable and receives a
@@ -326,9 +340,9 @@ lock-on-hide and a separate installed browser, not another visual pass.
 
 **Checked in this pass**
 
-- `node --check` on the extracted script: pass. Console after final reload:
-  empty; the only network requests are the document, two avatar images and the
-  initial `?` navigation.
+- `node --check` on the extracted script: pass. The app made no uncaught
+  console errors; network was the document, avatar images when a sheet opened,
+  and the deliberate GitHub calls. The mock harness produced deliberate 404s.
 - Fresh incognito first run at 390: no stored settings, `data-theme="dusk"`,
   setup gate, dark stock, custom checked checkbox; no horizontal overflow.
 - Theme: Dusk → Paper → reload → Paper → Dusk → reload. `localStorage` value,
@@ -340,8 +354,30 @@ lock-on-hide and a separate installed browser, not another visual pass.
 - 390: statement, search, role chips in one row, add panel, token form, ledger
   cards, `30D` tally labels, balanced amount words; `scrollWidth 379` against
   `innerWidth 390`.
+- First run on a clean test origin: Dusk at 1440 and iOS dark at 390 showed
+  only the three-step start sheet; the band, toolbar, ledger and reports were
+  `display:none`. The CTA opened and focused the add form, which aligns to the
+  820px sheet. Adding an account auto-read it and returned the normal statement.
+  A simulated repository/event failure left the account unread and moved the
+  sheet to step 2 (Sync); restoring the network and pressing Sync filled the
+  statement and removed the sheet. No horizontal overflow at either width.
 - Sheet at 390: open, body `scrollWidth 374` equals `clientWidth 374`; footer
   53px, bottom 844 in an 844 viewport; buttons 32px; escape closes.
+- Remove/undo at 390: removal closed the sheet, dropped the account, cache,
+  readings and activity, and showed an Undo toast. Undo restored the account at
+  its original index; account, cache, snapshots and activity compared equal to
+  the pre-removal register, and the ledger returned to two rows.
+- Undo persistence at 390: removing an account while its sync was still in
+  flight let the sync finish and rewrite its cache; the Undo row stayed up. A
+  settings toast beside a fresh Undo row left Undo clickable, and Undo restored the
+  account, cache, snapshots and activity byte-for-byte. The row hid at 10037ms
+  (timer set for 10s) and the account stayed gone. Locking with Undo pending
+  cleared both toast rows and kept the removal when unlocked.
+- Two removals at 390: both produced one 122px Undo card with two entries and
+  two 44px Undo buttons, not two toasts. Undoing the first left the second line
+  and restored the ledger order. Removed 5s apart, the first line expired at
+  10051ms while the second stayed to 15076ms. Locking with both pending cleared
+  the card; neither account returned after unlocking.
 - Settings at 1440/1282: Appearance two-up; inputs, custom checkbox, token row
   and danger button align; Paper switch is instant. Saved profiles are a wide
   section with a 466/631px form/list split at 1440; at 390 the grid stacks and a
@@ -350,8 +386,8 @@ lock-on-hide and a separate installed browser, not another visual pass.
   30 activity entries and settings. Changed the holder, loaded the profile with
   confirmation; holder, auth name, accounts, snapshots and activity restored and
   the profile stayed. Deleting it left the register intact. Re-saving the same
-  name replaced in place and kept the profile id. The empty state is shown after
-  deletion.
+  name replaced in place and kept the profile id. The saved-profiles empty state
+  is shown after deletion.
 - Quota copy: meter meta read `GitHub anonymous limit · 57 of 60 left this hour`
   and its title explains the per-IP limit and token; Settings says 60 anonymous
   calls an hour per IP, shared by sync and verification. Profile saves are local
@@ -385,10 +421,135 @@ lock-on-hide and a separate installed browser, not another visual pass.
 - The readings trend with snapshots on two or more different days (the demo has
   one reading day; the intended empty state is visible).
 - Idle auto-lock expiry and lock-on-hide with real elapsed time.
-- Add, remove and sync against GitHub after these visual changes; the data and
-  sync code was not rewritten, but the full flow was last exercised in an earlier
-  pass.
+- Remove against GitHub. Add and sync were exercised in this pass, including an
+  interrupted read and the first-run sheet transitions.
 - Firefox, Safari, a real iOS device, a real touch device, screen readers, and
   the actual iOS zoom rule.
 - Concurrent write races beyond the stale-export case, and a separate installed
   browser profile.
+
+Section 12 records the later production pass and supersedes the unrun list
+above where the two disagree.
+
+## 12. Production pass — repair, verification and grade
+
+This pass kept the world and the one-file constraint. It repaired failure paths
+rather than adding features: the register must not claim a save it did not make,
+must not resurrect a removed account, and must not export a different register
+from the one on screen.
+
+**Correctness and honesty changes**
+
+- ETags are read from `200` and `304` responses and written back to the cache,
+  so the next read reuses `If-None-Match`; the mock exercise went `200` → ETag →
+  `304` with no extra snapshot.
+- A sync takes a queue snapshot. `syncOne` checks the account object is still
+  current before committing activity, cache, snapshots or status; removing an
+  account mid-read cannot revive it. The busy row says `READING` and disables its
+  own button for a single-row sync, not only for Sync all.
+- Register writes are staged through `writeTransaction`: a failed key restores
+  the previous raw values of every key in the commit. Add-account is atomic
+  across accounts and cache; import/profile load commit auth, accounts, cache,
+  snapshots, activity, settings and meta together. A partial write can no longer
+  leave storage half-new.
+- `registerUnsaved` distinguishes a live, refused register from stored state.
+  Export and Save profile read the live register while it is unsaved; a failed
+  import can be exported instead of silently exporting the old register. A
+  successful full commit clears the flag and the storage warning.
+- Import rejects files over 8 MiB, files that are not exports, and exports with
+  no valid account; it deduplicates handles case-insensitively, normalises every
+  record, filters orphan cache/snapshot/activity records, resets filters, clears
+  pending Undo, arms the idle timer and updates the auth holder name. Profile
+  load follows the same normalisation and commit path.
+- `ghGet` aborts after 15 seconds. A timeout becomes `TIMED OUT` on the row with
+  the button re-enabled and an honest notice; a hung request no longer leaves a
+  row reading forever.
+- Offline disables Sync all, renders `OFFLINE` in the sync note and uses an
+  `offline` notice that is cleared only by reconnection. Single-row sync guards
+  double clicks and reports `read` only after the read succeeds.
+- Settings and passphrase save before mutating or claiming success; a refused
+  write leaves the old values and says so. Storage failures surface once, and a
+  later successful commit clears the warning.
+- Token application is validated against `/rate_limit` before it is accepted;
+  a rejected token is not kept. Clearing a token restores the anonymous meter;
+  a token limit left in storage is reset on a fresh load because tokens are
+  never stored.
+- Focus returns to the add button, the restored ledger handle, the sheet remove
+  control and the corresponding Undo button. Role and type chips preserve focus
+  through their rerender. Zero-count role chips are no longer rendered.
+- The point metric is named `Stars · latest 100 repos` in the band, `Stars · 100` in the ledger and `Stars · 100 repos` in the sheet;
+  the reports and docs state the 100-repository page cap. The settings privacy
+  line names GitHub's avatar host, and the token copy no longer claims private
+  repositories will appear.
+- An unsaved register keeps a `beforeunload` guard until a full commit succeeds,
+  even if the storage notice is dismissed. Add-account is atomic across accounts
+  and cache; import/profile load commit auth and all register keys together.
+
+**Exercised on the isolated origin (30 Nov 2026)**
+
+- `node --check` on the extracted script: pass; CSS brace balance: 0; final page
+  at 390 has `scrollWidth` 379 with no horizontal overflow.
+- Clean setup: empty name, short passphrase and mismatch each produce their own
+  gate error; valid setup creates the holder, remember record and first-run
+  screen. Add from first run reads profile/repos/events, hides first run and
+  says `added and read`.
+- Sync: ETag/304 path above; two rapid row-sync clicks produced one read and one
+  toast; a removal during Sync all left no cache, snapshot or activity for the
+  removed account after the queue finished, and Undo restored the row.
+- Import: malformed file, no valid accounts, duplicate/invalid accounts, orphan
+  cache/snaps/activity, settings/theme/auth-name propagation, pending Undo
+  cleared and the import note. A deliberately blocked import left the tab live
+  and unsaved, and Export produced the imported register.
+- A dispatched `beforeunload` while that refused register was live had
+  `defaultPrevented` true; a successful full commit cleared the guard. The
+  point label `Stars · latest 100 repos` fits the 390 band (311px) with
+  `scrollWidth` 379 and no horizontal overflow.
+- Storage failure: blocking the cache key during add left both storage and the
+  ledger unchanged with an error; blocking settings and passphrase writes left
+  the old values and stated the failure; a successful sync cleared the warning.
+- Timeout: a fetch that never answers produced `TIMED OUT`, the row button
+  re-enabled, and the notice ended with one full stop.
+- Profiles: save, load, delete, replace; loading clears pending Undo and restores
+  holder/auth name. Passphrase: wrong current rejected, change accepted, old
+  passphrase rejected at the gate, new passphrase reopened, changed back.
+- Lock: auto-lock after the 5-minute setting, lock-on-hide under a simulated
+  `visibilitychange`, and gate focus. Token: bad token rejected, good token
+  accepted, meter `4,998/5,000`, clear back to `60/60`; a reload with no token
+  reset a stored 5,000 limit to 60.
+- Sheet: org request, organisations empty state, note save and close focus;
+  search, role filtering, type chips and feed account filtering; export shape
+  with no auth and no profiles.
+- Live GitHub API on the isolated origin (30 Nov 2026): `torvalds` synced
+  against `api.github.com` with three `200`s and real profile, repository and
+  event data; weak ETags were stored for all three resources, and later syncs
+  including one after reload returned `304`s while the cached figures stayed in
+  place. Real `X-RateLimit-*` headers drove the meter and reset countdown. A
+  direct conditional request showed a `304` still costs one anonymous call, so
+  ETags save bodies, not quota. The isolated origin was stopped; the working
+  4317 register's storage fingerprint was unchanged.
+
+**Not exercised here**
+
+- Quota exhaustion was not driven for real, because it would block the shared
+  IP for the rest of the hour; the quota-spent branch used a GitHub-shaped
+  `403`, and the timeout used a stalled transport rather than a GitHub outage.
+  Firefox, Safari, a real iOS/touch device, screen readers, and native
+  file/confirm dialogs were not used. The 100-repository page is still a cap,
+  not pagination. The app remains one 4,600-line file with no automated test
+  suite, by request.
+
+**Grades**
+
+| Area | First audit | After this pass |
+|---|---:|---:|
+| SPEC | 6/10 | 8/10 |
+| DESIGN | 4/10 | 5/10 |
+| CORRECTNESS | 5/10 | 8/10 |
+| QUALITY | 4/10 | 5/10 |
+| **Overall production readiness** | **5/10** | **7/10** |
+
+The design and quality caps are deliberate: the single-file architecture is a
+product requirement, not an accident, and a local `localStorage` app cannot be
+graded as a hosted multi-user service. The 100-repository page is stated rather
+than paginated, and the verification is manual. Normal and failure paths now
+agree with what the interface says.
