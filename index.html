@@ -1302,15 +1302,28 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
   #view-activity,#view-settings{display:none!important}
   #view-statement{display:block!important}
   body.sheet-open #view-statement,body.print-sheet #view-statement,body.print-all .sheet{display:none!important}
+  body.sheet-open #app,body.print-sheet #app{display:none!important}
   body.print-all #view-statement{display:block!important}
-  body.sheet-open #sheet,body.print-sheet #sheet{display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#000!important;overflow:visible!important}
+  body.sheet-open #sheet,body.print-sheet #sheet{display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#000!important;overflow:visible!important;animation:none!important;opacity:1!important;transform:none!important}
   body.sheet-open .sheet__body,body.print-sheet .sheet__body{overflow:visible!important;padding:0!important}
   html,body{overflow:visible!important;height:auto!important}
   .band{background:var(--plate)!important;color:var(--band-ink)!important;break-inside:avoid}
-  .ledger{--cols:minmax(130px,1.5fr) 52px 58px 44px 54px 70px 0;border-color:#000}
+  .ledger{--cols:minmax(150px,1.5fr) 88px 80px 54px 86px 82px 0;border-color:#000}
   .ledger__head{display:grid!important;grid-template-columns:var(--cols);height:auto}
   .lrow{grid-template-columns:var(--cols)!important;grid-template-areas:none!important;grid-template-rows:auto!important;min-height:40px;break-inside:avoid}
   .lrow > *{grid-area:auto!important}
+  .ledger__c .arrow{display:none!important}
+  .ledger__label{color:#000!important}
+  .ledger__c > button,.lrow__handle,.lrow__name,.lrow__time,.lrow__num,.lrow__sync .state{color:#000!important}
+  .ledger__c{color:#000!important}
+  .lrow__num::before{display:none!important}
+  .lrow__num{flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:0!important;padding:0 6px!important;font-size:var(--t-s)!important;line-height:1.2!important}
+  .lrow__sync{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;padding:0 6px!important}
+  .c-tally{justify-content:flex-end!important;padding:0 6px!important;overflow:hidden!important}
+  .tally{width:74px!important;height:20px!important}
+  .lrow__sync .stamp{display:none!important}
+  .lrow__sync.is-stamped .state,.lrow__sync.is-stamped .lrow__time{opacity:1!important}
+  .orgs__heading:has(+ #orgsBlock .orgs__loading),#orgsBlock:has(.orgs__loading){display:none!important}
   .reports{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;break-inside:avoid}
   .report{break-inside:avoid}
   a{color:inherit!important;text-decoration:none!important}
@@ -4589,7 +4602,7 @@ function sheetHTML(a) {
           (u.location ? '<dt>Location</dt><dd>' + esc(u.location) + '</dd>' : '') +
           (u.blog ? '<dt>Website</dt><dd><a href="' + esc(safeUrl(u.blog)) + '" target="_blank" rel="noopener noreferrer">' + esc(u.blog.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a></dd>' : '') +
         '</dl>' : '<p class="fine">No public profile details.</p>') +
-      '<h3>Organisations</h3><div class="orgs" id="orgsBlock">' + (c.orgs ? orgsHTML(c.orgs) : '<span class="fine">Reading from GitHub\u2026</span>') + '</div>' +
+      '<h3 class="orgs__heading">Organisations</h3><div class="orgs" id="orgsBlock">' + (c.orgs ? orgsHTML(c.orgs) : '<span class="fine orgs__loading">Reading from GitHub\u2026</span>') + '</div>' +
       '<h3>Repositories <span class="n">' + (c.repos ? c.repos.length + ' public' + (repos.length > 1 ? ' \u00b7 top ' + repos.length : '') : 'not read') + '</span></h3>' +
       (repos.length ? '<ul class="repolist">' + repos.map(r => '<li><a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(r.name) + '</a><span>' + (r.lang ? esc(r.lang) + ' \u00b7 ' : '') + fmt(r.stars) + ' stars</span></li>').join('') + '</ul>' :
         '<p class="fine">' + (c.repos ? 'No public repositories to list.' : 'Repositories have not been read yet.') + '</p>') +

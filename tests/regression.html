@@ -564,6 +564,12 @@
       w.dispatchEvent(new w.Event('afterprint'));
       await waitFor(() => !d.body.classList.contains('print-sheet'), 'print-sheet cleanup');
       assert(!d.body.classList.contains('print-all'), 'print-all class lingered after the sheet print');
+      const printCss = d.querySelector('style').textContent;
+      assert(/body\.sheet-open #app,body\.print-sheet #app\{display:none!important\}/.test(printCss), 'the sheet print still includes the app shell');
+      assert(/body\.sheet-open #sheet,body\.print-sheet #sheet\{[^}]*animation:none!important/.test(printCss), 'the sheet print does not reset its opening animation');
+      assert(/\.lrow__num::before\{display:none!important\}/.test(printCss), 'the print ledger repeats the mobile value labels');
+      assert(/\.lrow__sync\{flex-direction:column!important/.test(printCss), 'the print sync column retains the mobile row layout');
+      assert(/\.tally\{width:74px!important/.test(printCss), 'the print tally can overflow its column');
       d.querySelector('#sheetClose').click();
     } finally {
       w.print = priorPrint;
