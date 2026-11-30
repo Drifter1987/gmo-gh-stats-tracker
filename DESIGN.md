@@ -16,6 +16,17 @@ seal, amount in words and tabular figures are the world.
 vermilion `#b13f24`. Both themes keep the same two-plate logic and the same
 components; switching changes stock and ink, never the layout or the voice.
 
+**Apple iOS style** is a third, deliberately different world, chosen with a
+switch in Appearance. It replaces the print surface while keeping the
+register's inks: grouped cards on the Paper stock `#e7eae1`, green `#134e42`
+and vermilion `#b13f24`, SF/system type, inset lists, segmented filters, iOS
+switches, a translucent sidebar and, at phone width, a bottom tab bar. The
+engraved seal becomes a ring mark in the same inks. It follows the device's
+light/dark setting: light is Paper's sage stock with `#eef0e8` groups; dark is
+Dusk's `#0a1411` stock with `#101d18` groups, mint `#93cbb7` and vermilion
+`#e06a4e`. The theme-color follows the same scheme. The print themes are
+untouched; turning the switch off returns to the last plate.
+
 - Two plates and one accent, plus semantic washes for error/notice.
 - Square corners. No cards floating in space, no gradients, no glass, no blue-gray
   dark-SaaS panels, no glow.

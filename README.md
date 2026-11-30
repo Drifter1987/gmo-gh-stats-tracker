@@ -26,8 +26,11 @@ on, and the register keeps the latest public numbers in this browser.
   overwrite or delete them from Settings.
 - **Export and import.** Download the register as JSON and bring it back on
   another browser or machine.
-- **Two plates.** Dusk (default) is a reversed print; Paper is the daylight
-  alternate. Both are first-class and switch without a reload.
+- **Three appearances.** Dusk (default) is a reversed print; Paper is the
+  daylight alternate; Apple iOS style turns the register into a system app with
+  grouped cards and a phone tab bar, wearing the same green-and-vermilion
+  palette and following the device's light or dark setting. Switch in Settings
+  without a reload.
 - **Locked by default.** A local passphrase (PBKDF2-SHA-256, 310k iterations)
   gates the register, with a 15-minute idle lock by default and an optional
   lock when the tab is hidden.

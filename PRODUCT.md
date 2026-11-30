@@ -52,6 +52,10 @@ host.
   1440px desk without becoming a different product.
 - Appearance is stored with the register settings. Dusk is the default; Paper is
   the daylight alternate. Both are first-class and switchable without a reload.
+  Apple iOS style is a third, optional world: a switch in Appearance turns the
+  whole register into an iOS system app (grouped cards, the register's green
+  and vermilion, SF type where the OS provides it) that follows the device's
+  light/dark setting, and turning it off returns to the last plate.
 
 ## Direction contract
 
@@ -72,8 +76,10 @@ feel like a family statement printed on stock, not a dark SaaS dashboard.
   number and the postage meter. The seal is drawn from the account's own
   numbers; it is not decoration dropped in.
 - **Appearance**: Settings has an explicit Appearance choice with two sample
-  plates. Dusk is the default and is applied before first paint; Paper is the
-  daylight alternate. The choice persists per browser in the register settings.
+  plates and an Apple iOS style switch. Dusk is the default and is applied
+  before first paint; Paper is the daylight alternate; iOS replaces the print
+  surface with grouped system cards, the register's greens and vermilion, and a
+  mobile tab bar. The choice persists per browser in the register settings.
 - **Refused**: the near-black neon dashboard. Dusk is a reversed print — the
   same stock, ink and rules turned over — not a “dark mode” skin with blue-gray
   panels or glowing accents.
