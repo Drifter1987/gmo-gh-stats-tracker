@@ -1,0 +1,13 @@
+# Freebuff Desktop workspace metadata
+.freebuff/
+
+# Working screenshots from design passes; not part of the app
+shot-*.png
+
+# OS and editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
