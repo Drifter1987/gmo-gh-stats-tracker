@@ -35,6 +35,7 @@
   'use strict';
 
   const PASS = 'harness-register-passphrase';
+  const NEW_PASS = 'harness-register-passphrase-2';
   const BACKUP_PASS = 'harness-backup-passphrase';
   const results = document.querySelector('#results');
   const summary = document.querySelector('#summary');
@@ -43,6 +44,7 @@
   const runtimeErrors = [];
   let frame = null;
   let second = null;
+  let raceTab = null;
 
   function test(name, fn) { tests.push({ name, fn }); }
   function assert(ok, message) { if (!ok) throw new Error(message || 'assertion failed'); }
@@ -101,9 +103,12 @@
     watch(f);
   }
   async function unlock(f) {
+    await unlockWith(f, PASS);
+  }
+  async function unlockWith(f, pass) {
     const d = doc(f);
     await waitFor(() => d.querySelector('#gateTitle') && /Unlock/.test(d.querySelector('#gateTitle').textContent), 'unlock gate');
-    setValue(d.querySelector('#unlockPass'), PASS);
+    setValue(d.querySelector('#unlockPass'), pass);
     d.querySelector('#gateSubmit').click();
     await waitFor(() => !d.querySelector('#app').hidden, 'unlocked app', 12000);
   }
@@ -129,6 +134,25 @@
     const input = d.querySelector('#importFile');
     input.files = dt.files;
     input.dispatchEvent(new w.Event('change', { bubbles: true }));
+  }
+  function delayEncrypt(f, marker) {
+    const w = win(f);
+    const subtle = w.crypto.subtle;
+    const original = subtle.encrypt;
+    subtle.encrypt = function () {
+      const args = arguments;
+      if (marker) w.__raceEncryptStarted = true;
+      return new Promise((resolve, reject) => {
+        w.setTimeout(() => {
+          try { Promise.resolve(original.apply(subtle, args)).then(resolve, reject); }
+          catch (e) { reject(e); }
+        }, 250);
+      });
+    };
+    return () => {
+      subtle.encrypt = original;
+      if (marker) w.__raceEncryptStarted = false;
+    };
   }
 
   function fakeExport() {
@@ -211,6 +235,46 @@
     second = null;
   });
 
+  test('two simultaneous vault commits cannot overwrite each other', async () => {
+    raceTab = document.createElement('iframe');
+    raceTab.title = 'Race register tab';
+    frames.appendChild(raceTab);
+    await loadFrame(raceTab, '/index.html?phase=race');
+    await unlock(raceTab);
+    await settings(frame);
+    await settings(raceTab);
+
+    const restoreFirst = delayEncrypt(frame, true);
+    const restoreSecond = delayEncrypt(raceTab, false);
+    try {
+      const d = doc(frame), r = doc(raceTab);
+      setValue(d.querySelector('#setFresh'), '0');
+      setValue(r.querySelector('#setFresh'), '30');
+      d.querySelector('#readingForm button[type="submit"]').click();
+      await waitFor(() => win(frame).__raceEncryptStarted, 'first commit reached the vault', 8000);
+      r.querySelector('#readingForm button[type="submit"]').click();
+      const settled = await waitFor(() => {
+        const a = d.querySelector('#readingSaved').textContent;
+        const b = r.querySelector('#readingSaved').textContent;
+        const done = text => text === 'Saved.' || /Not saved/.test(text);
+        return done(a) && done(b) ? { a, b } : null;
+      }, 'both commits settled', 15000);
+      assert(settled.a === 'Saved.', 'the first commit did not win: ' + settled.a);
+      assert(/Not saved/.test(settled.b), 'second commit was allowed to overwrite the first: ' + settled.b);
+      assert(doc(raceTab).querySelector('#notice').dataset.kind === 'conflict', 'the losing tab did not report a conflict');
+
+      await loadFrame(frame, '/index.html?phase=race-check');
+      await unlock(frame);
+      await settings(frame);
+      assert(doc(frame).querySelector('#setFresh').value === '0', 'the persisted vault does not hold the winning commit');
+    } finally {
+      restoreFirst();
+      restoreSecond();
+      raceTab.remove();
+      raceTab = null;
+    }
+  });
+
   test('import creates a safety copy, and the copy restores', async () => {
     let d = doc(frame);
     win(frame).confirm = () => true;
@@ -271,6 +335,21 @@
     assert(d.querySelectorAll('#ledgerRows .lrow').length === 1, 'encrypted import did not restore the account');
   });
 
+  test('changing the passphrase re-wraps the vault', async () => {
+    await settings(frame);
+    const d = doc(frame);
+    setValue(d.querySelector('#curPass'), PASS);
+    setValue(d.querySelector('#newPass'), NEW_PASS);
+    setValue(d.querySelector('#newPass2'), NEW_PASS);
+    d.querySelector('#passForm button[type="submit"]').click();
+    await waitFor(() => /Changed\./.test(d.querySelector('#passSaved').textContent), 'passphrase changed', 25000);
+
+    await loadFrame(frame, '/index.html?phase=rewrapped');
+    await unlockWith(frame, NEW_PASS);
+    await settings(frame);
+    assert(/Encrypted at rest/.test(doc(frame).querySelector('#vaultState').textContent), 'vault was not re-wrapped');
+  });
+
   test('encryption can be removed without losing the register', async () => {
     const d = doc(frame);
     win(frame).confirm = () => true;
@@ -314,6 +393,7 @@
     document.title = (failed ? 'FAIL ' : 'PASS ') + '· Statement of Accounts harness';
     try {
       if (second) second.remove();
+      if (raceTab) raceTab.remove();
       if (frame) frame.remove();
       localStorage.clear();
       sessionStorage.clear();

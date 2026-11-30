@@ -569,20 +569,23 @@ not modified; every live check ran on an isolated 4318 origin.
 
 ### Storage and the vault
 
-- Register writes are asynchronous transactions. They check a cross-tab
-  revision token before touching storage, write the whole register or roll back,
-  and bump the revision only after a successful commit. A second tab gets a
-  non-dismissible conflict notice with a Reload action rather than overwriting
-  newer data.
+- Register writes are asynchronous transactions behind one exclusive queue.
+  Web Locks extends the queue across tabs; the revision token is checked after
+  the lock is held, before touching storage. A transaction writes the whole
+  register or rolls back, and bumps the revision only after a successful
+  commit. The vault state is frozen before the first await so a late UI event
+  cannot change the envelope mid-commit. A second tab gets a non-dismissible
+  conflict notice with a Reload action rather than overwriting newer data.
 - Encryption at rest is opt-in. The vault key is PBKDF2-SHA-256 at 310,000
   iterations over a dedicated salt, AES-GCM 256 encrypts settings, accounts,
   cache, readings, activity and profiles, and the plaintext register keys are
   dropped on enable. The auth hash, verifier cache, API meter and revision stay
   outside the vault; no session bypass exists while a vault is present.
-- Enabling encryption, changing the passphrase and disabling encryption are
-  transactional. A failed re-wrap restores the old auth and vault bytes; a
-  successful passphrase change re-encrypts the vault and drops the now-stale
-  safety copy.
+- Enabling encryption, changing the passphrase and disabling encryption take
+  the same exclusive queue. A failed re-wrap restores the old auth and vault
+  bytes; a successful passphrase change re-encrypts the vault, bumps the
+  revision and drops the now-stale safety copy. Enabling also bumps the revision
+  so another plaintext tab cannot save over the new vault.
 - A one-slot safety copy is written before import and profile load, and is
   encrypted when the register is. Full backups include saved profiles; normal
   exports do not. Encrypted backups are AES-GCM envelopes with their own salt
@@ -616,8 +619,8 @@ not modified; every live check ran on an isolated 4318 origin.
 
 ### Verification
 
-- Node syntax check on the extracted script: pass. CSS brace balance: 0.
-  Duplicate-ID scan: none.
+- Node syntax check on the extracted app script and harness: pass. CSS brace
+  balance: 0. Duplicate-ID scan: none.
 - Isolated 4318, Chromium: setup; a live Quick + all-repositories read of
   `torvalds` and `final-check` with the pinned API version; vault enable,
   plaintext-key removal, reload, unlock; passphrase change and reload; lock and
@@ -625,11 +628,13 @@ not modified; every live check ran on an isolated 4318 origin.
   safety restore, profile save; two-tab revision conflict; account removal;
   settings and retention saves. The Full/latest path was exercised in the
   earlier pass; both payloads share the same scheduler.
-- `tests/serve.js` + `tests/regression.html` on 4399: 9/9 checks pass — setup,
-  settings controls, vault persistence, cross-tab conflict, import/safety,
-  profile + full backup, encrypted backup round-trip, removing encryption, and
-  CSP/API/accessibility invariants. The harness clears only the 4399 origin and
-  makes no GitHub request.
+- `tests/serve.js` + `tests/regression.html` on 4399: 11/11 checks pass — setup,
+  settings controls, vault persistence, cross-tab conflict, a forced
+  simultaneous vault commit (second tab was held at AES-GCM until the first
+  commit engaged), import/safety, profile + full backup, encrypted backup
+  round-trip, passphrase re-wrap with a reload under the new passphrase,
+  removing encryption, and CSP/API/accessibility invariants. The harness clears
+  only the 4399 origin and makes no GitHub request.
 - Not exercised: the native print dialog and PDF output (the media rules and
   classes were inspected), `file://` loading (the browser tool accepts HTTP(S)
   only), a real renamed GitHub account, a >10,000-repository account, screen

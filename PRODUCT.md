@@ -55,10 +55,13 @@ account is needed; the file opens by double-click or from any static host.
 - Full and Quick reads, repository scope, freshness skipping, snapshot history
   and activity retention are explicit settings. The sync note estimates the
   next call cost and confirms before exceeding the remaining anonymous quota.
-- A revision token makes a second tab surface a conflict notice rather than
-  overwrite a newer register. The notice is not dismissible; reload to continue.
-- Re-encrypting or changing the passphrase re-wraps the vault. Removing
-  encryption writes the register back as plain JSON after confirmation.
+- Register commits and vault transitions share one exclusive queue, extended
+  across tabs with Web Locks where available. The revision token is checked
+  under the lock, so a simultaneous vault commit cannot overwrite a newer
+  register; the losing tab gets a non-dismissible conflict notice.
+- Enabling or removing encryption, and changing the passphrase, use the same
+  queue. Removing encryption writes the register back as plain JSON after
+  confirmation.
 
 ## Boundaries
 

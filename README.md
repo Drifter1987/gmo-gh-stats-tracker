@@ -42,8 +42,9 @@ on, and the register keeps the latest public numbers in this browser.
   after every reload; remembering the session is disabled, and a forgotten
   passphrase cannot be recovered.
 - **Storage that is honest.** The app reports its byte usage, asks the browser to
-  keep the origin, and keeps a revision token so a second tab cannot silently
-  overwrite newer work.
+  keep the origin, and serializes register commits behind one queue. A revision
+  token and Web Locks (where available) keep a second tab from silently
+  overwriting newer work.
 - **Three appearances.** Dusk (default) is a reversed print; Paper is the
   daylight alternate; Apple iOS style turns the register into a system app with
   grouped cards and a phone tab bar, wearing the same green-and-vermilion
@@ -141,20 +142,22 @@ node tests/serve.js
 ```
 
 It drives the real `index.html` through setup, encryption, reload/unlock,
-cross-tab conflict, import and safety restore, profile/full backup, encrypted
-backup import, removing encryption, and the CSP/accessibility invariants. It
+cross-tab conflict, a forced simultaneous vault-commit race, import and safety
+restore, profile/full backup, encrypted backup import, passphrase re-wrap,
+removing encryption, and the CSP/accessibility invariants. It
 clears only the `127.0.0.1:4399` origin and never calls GitHub. The working
 register on another port is untouched.
 
 ## Browser support
 
 Built and tested in Chromium (desktop and a 390px viewport), including the
-vault, backups, import/safety copy and a two-tab conflict. Recent Edge, Chrome,
-Firefox and Safari should work — the app uses only standard DOM,
-`localStorage` and Web Crypto — but other engines, real touch devices and
-screen readers have not been exercised. Opening the file directly is not
-covered by the automated harness; if Web Crypto is unavailable on `file://`,
-serve it over localhost.
+vault, backups, import/safety copy, a two-tab conflict and a forced vault-write
+race. Recent Edge, Chrome, Firefox and Safari should work — the app uses only
+standard DOM, `localStorage`, Web Crypto and Web Locks (the last for cross-tab
+serialization; without it each tab still queues its own writes) — but other
+engines, real touch devices and screen readers have not been exercised.
+Opening the file directly is not covered by the automated harness; if Web
+Crypto is unavailable on `file://`, serve it over localhost.
 
 ## License
 

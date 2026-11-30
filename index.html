@@ -1955,6 +1955,23 @@ function read(key, fallback = null) {
 }
 function rawGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function rawSet(key, raw) { try { localStorage.setItem(key, raw); return true; } catch (e) { return false; } }
+const REGISTER_LOCK = 'ghat.v1.register-write';
+let registerWriteChain = Promise.resolve();
+/* Every commit and vault transition takes this one queue. Web Locks extends
+   the queue across tabs; the promise chain still covers browsers without it
+   and every commit inside this tab. Nothing may call writeTransaction from a
+   task that already holds the lock. */
+function withRegisterWriteLock(task) {
+  const run = () => {
+    if (navigator.locks && typeof navigator.locks.request === 'function') {
+      return navigator.locks.request(REGISTER_LOCK, { mode: 'exclusive' }, task);
+    }
+    return task();
+  };
+  const result = registerWriteChain.then(run, run);
+  registerWriteChain = result.then(() => undefined, () => undefined);
+  return result;
+}
 function isRegisterKey(key) { return REGISTER_KEYS.has(key); }
 function write(key, value) {
   /* Register data must go through writeTransaction so the vault and the
@@ -2444,10 +2461,10 @@ async function loadRegister(pass) {
   ensureRevision();
 }
 
-async function saveVault() {
+async function saveVault(state) {
   if (!S.vaultMode || !vaultKey || !vaultSalt) return false;
   try {
-    const enc = await encryptState(vaultKey, registerState());
+    const enc = await encryptState(vaultKey, state || registerState());
     const env = {
       app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
       salt: vaultSalt, iv: enc.iv, data: enc.data, at: Date.now()
@@ -2464,11 +2481,19 @@ function restoreRaw(before) {
   });
 }
 
-async function writeTransaction(entries) {
+function writeTransaction(entries) {
+  return withRegisterWriteLock(() => writeTransactionLocked(entries));
+}
+
+async function writeTransactionLocked(entries) {
   if (S.conflict) { markConflict(); return false; }
   if (revisionChanged()) { markConflict(); return false; }
   const touchesRegister = entries.some(([key]) => isRegisterKey(key));
   if (touchesRegister && S.vaultMode && !vaultKey) return false;
+  /* Freeze the register before the first await. A later UI event can change S
+     while AES-GCM is running; the vault must still receive one coherent
+     commit rather than whichever fields happened to settle last. */
+  const stateAtCommit = S.vaultMode && touchesRegister ? registerState() : null;
   const newRev = touchesRegister ? randomB64(9) : '';
   const keys = entries.map(([key]) => key).concat(touchesRegister ? [K.rev] : []);
   if (S.vaultMode && touchesRegister) keys.push(K.vault);
@@ -2478,7 +2503,7 @@ async function writeTransaction(entries) {
     for (const [key, value] of entries) {
       if (!isRegisterKey(key) && !write(key, value)) { ok = false; break; }
     }
-    if (ok) ok = await saveVault();
+    if (ok) ok = await saveVault(stateAtCommit);
     if (ok) ok = rawSet(K.rev, newRev);
   } else {
     for (const [key, value] of entries) {
@@ -2496,11 +2521,12 @@ async function writeTransaction(entries) {
   if (touchesRegister) { S.rev = newRev; S.conflict = false; }
   return true;
 }
-function registerEntries() {
+function registerEntries(state) {
+  state = state || registerState();
   return [
-    [K.accounts, S.accounts], [K.cache, S.cache],
-    [K.snaps, S.snaps], [K.activity, S.activity],
-    [K.settings, S.settings], [K.profiles, S.profiles], [K.meta, S.meta]
+    [K.accounts, state.accounts], [K.cache, state.cache],
+    [K.snaps, state.snaps], [K.activity, state.activity],
+    [K.settings, state.settings], [K.profiles, state.profiles], [K.meta, S.meta]
   ];
 }
 
@@ -2515,58 +2541,72 @@ async function persistAll() {
 }
 
 async function enableVault(pass, fromSetup) {
-  if (revisionChanged()) { markConflict(); throw new GhError('conflict', 'Another tab changed the register. Reload before encrypting.'); }
-  const hash = await derive(pass, S.auth.salt, S.auth.iter || PBKDF2_ITER);
-  if (hash !== S.auth.hash) throw new GhError('pass', 'That passphrase does not match the register.');
-  const salt = randomB64(16);
-  const key = await deriveAesKey(pass, salt);
-  let env;
-  try {
-    const enc = await encryptState(key, registerState());
-    env = {
-      app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
-      salt, iv: enc.iv, data: enc.data, at: Date.now()
-    };
-  } catch (e) {
-    throw new GhError('storage', 'The register could not be encrypted in this browser.');
-  }
-  if (!rawSet(K.vault, JSON.stringify(env))) throw new GhError('storage', 'The browser refused to store the encrypted register.');
-  REGISTER_KEYS.forEach(drop);
-  drop(K.safety);
-  S.vaultMode = true;
-  vaultKey = key;
-  vaultSalt = salt;
-  S.safety = null;
-  S.registerUnsaved = false;
-  S.conflict = false;
-  endSession();
-  ensureRevision();
-  return true;
+  return withRegisterWriteLock(async () => {
+    if (S.conflict) { markConflict(); throw new GhError('conflict', 'Another tab changed the register. Reload before encrypting.'); }
+    if (revisionChanged()) { markConflict(); throw new GhError('conflict', 'Another tab changed the register. Reload before encrypting.'); }
+    const hash = await derive(pass, S.auth.salt, S.auth.iter || PBKDF2_ITER);
+    if (hash !== S.auth.hash) throw new GhError('pass', 'That passphrase does not match the register.');
+    const salt = randomB64(16);
+    const key = await deriveAesKey(pass, salt);
+    const state = registerState();
+    let env;
+    try {
+      const enc = await encryptState(key, state);
+      env = {
+        app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
+        salt, iv: enc.iv, data: enc.data, at: Date.now()
+      };
+    } catch (e) {
+      throw new GhError('storage', 'The register could not be encrypted in this browser.');
+    }
+    const before = snapshotRaw([K.vault, K.rev]);
+    const rev = randomB64(9);
+    if (!rawSet(K.vault, JSON.stringify(env)) || !rawSet(K.rev, rev)) {
+      restoreRaw(before);
+      throw new GhError('storage', 'The browser refused to store the encrypted register.');
+    }
+    REGISTER_KEYS.forEach(drop);
+    drop(K.safety);
+    S.vaultMode = true;
+    vaultKey = key;
+    vaultSalt = salt;
+    S.rev = rev;
+    S.safety = null;
+    S.registerUnsaved = false;
+    S.conflict = false;
+    endSession();
+    return true;
+  });
 }
 
 function disableVault() {
   if (!S.vaultMode) return true;
-  if (revisionChanged()) { markConflict(); return false; }
-  const entries = registerEntries();
-  const before = snapshotRaw(entries.map(([key]) => key).concat([K.rev, K.vault]));
-  let ok = true;
-  for (const [key, value] of entries) {
-    if (!rawSet(key, JSON.stringify(value))) { ok = false; break; }
-  }
-  const rev = randomB64(9);
-  if (ok) ok = rawSet(K.rev, rev);
-  if (!ok) { restoreRaw(before); return false; }
-  drop(K.vault);
-  drop(K.safety);
-  S.vaultMode = false;
-  vaultKey = null;
-  vaultSalt = '';
-  S.safety = null;
-  S.rev = rev;
-  S.conflict = false;
-  S.registerUnsaved = false;
-  S.storageFailed = false;
-  return true;
+  return withRegisterWriteLock(async () => {
+    if (!S.vaultMode) return true;
+    if (S.conflict) { markConflict(); return false; }
+    if (revisionChanged()) { markConflict(); return false; }
+    const state = registerState();
+    const entries = registerEntries(state);
+    const before = snapshotRaw(entries.map(([key]) => key).concat([K.rev, K.vault]));
+    let ok = true;
+    for (const [key, value] of entries) {
+      if (!rawSet(key, JSON.stringify(value))) { ok = false; break; }
+    }
+    const rev = randomB64(9);
+    if (ok) ok = rawSet(K.rev, rev);
+    if (!ok) { restoreRaw(before); return false; }
+    drop(K.vault);
+    drop(K.safety);
+    S.vaultMode = false;
+    vaultKey = null;
+    vaultSalt = '';
+    S.safety = null;
+    S.rev = rev;
+    S.conflict = false;
+    S.registerUnsaved = false;
+    S.storageFailed = false;
+    return true;
+  });
 }
 
 function safetyInfo() {
@@ -5247,7 +5287,12 @@ function bindEvents() {
   $('#vaultDisable').addEventListener('click', async () => {
     if (!window.confirm('Remove encryption at rest? The register will be stored as plain JSON readable by anything with access to this browser profile.')) return;
     const status = $('#vaultSaved');
-    if (!disableVault()) { status.textContent = 'The browser refused to write the plain register. Storage may be full.'; return; }
+    if (!await disableVault()) {
+      status.textContent = S.conflict
+        ? 'Another tab changed the register. Reload before removing encryption.'
+        : 'The browser refused to write the plain register. Storage may be full.';
+      return;
+    }
     renderStorageInfo();
     renderSettings();
     status.textContent = 'Encryption removed. The data is stored as plain JSON again.';
@@ -5308,42 +5353,42 @@ function bindEvents() {
     err.hidden = true; saved.textContent = '';
     if (p1.length < 8) { err.textContent = 'The new passphrase needs at least eight characters.'; err.hidden = false; return; }
     if (p1 !== p2) { err.textContent = 'The two new passphrases do not match.'; err.hidden = false; return; }
-    if (revisionChanged()) { markConflict(); err.textContent = 'Another tab changed the register. Reload before changing the passphrase.'; err.hidden = false; return; }
     btn.disabled = true; btn.textContent = 'Changing\u2026';
     try {
-      const current = await derive(cur, S.auth.salt, S.auth.iter || PBKDF2_ITER);
-      if (current !== S.auth.hash) { err.textContent = 'The current passphrase is wrong.'; err.hidden = false; return; }
-      const salt = randomB64(16);
-      const hash = await derive(p1, salt);
-      const nextAuth = Object.assign({}, S.auth, { salt, hash, iter: PBKDF2_ITER });
-      let nextVault = null, nextKey = null;
-      if (S.vaultMode) {
-        const vsalt = randomB64(16);
-        nextKey = await deriveAesKey(p1, vsalt);
-        const enc = await encryptState(nextKey, registerState());
-        nextVault = {
-          app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
-          salt: vsalt, iv: enc.iv, data: enc.data, at: Date.now()
-        };
-      }
-      const before = snapshotRaw([K.auth, K.vault, K.rev, K.safety]);
-      let ok = true;
-      if (nextVault) ok = rawSet(K.vault, JSON.stringify(nextVault));
-      if (ok) ok = rawSet(K.auth, JSON.stringify(nextAuth));
-      const rev = S.vaultMode ? randomB64(9) : '';
-      if (ok && S.vaultMode) {
-        drop(K.safety);
-        ok = rawSet(K.rev, rev);
-      }
-      if (!ok) {
-        restoreRaw(before);
-        notePersist(false);
-        err.textContent = 'This browser refused to save the new passphrase. The old one is unchanged.';
-        err.hidden = false;
-        return;
-      }
-      S.auth = nextAuth;
-      if (nextVault) { vaultKey = nextKey; vaultSalt = nextVault.salt; S.rev = rev; S.safety = null; }
+      await withRegisterWriteLock(async () => {
+        if (S.conflict) { markConflict(); throw new GhError('conflict', 'Another tab changed the register. Reload before changing the passphrase.'); }
+        if (revisionChanged()) { markConflict(); throw new GhError('conflict', 'Another tab changed the register. Reload before changing the passphrase.'); }
+        const current = await derive(cur, S.auth.salt, S.auth.iter || PBKDF2_ITER);
+        if (current !== S.auth.hash) throw new GhError('pass', 'The current passphrase is wrong.');
+        const salt = randomB64(16);
+        const hash = await derive(p1, salt);
+        const nextAuth = Object.assign({}, S.auth, { salt, hash, iter: PBKDF2_ITER });
+        let nextVault = null, nextKey = null;
+        if (S.vaultMode) {
+          const vsalt = randomB64(16);
+          nextKey = await deriveAesKey(p1, vsalt);
+          const enc = await encryptState(nextKey, registerState());
+          nextVault = {
+            app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
+            salt: vsalt, iv: enc.iv, data: enc.data, at: Date.now()
+          };
+        }
+        const before = snapshotRaw([K.auth, K.vault, K.rev, K.safety]);
+        let ok = true;
+        if (nextVault) ok = rawSet(K.vault, JSON.stringify(nextVault));
+        if (ok) ok = rawSet(K.auth, JSON.stringify(nextAuth));
+        const rev = S.vaultMode ? randomB64(9) : '';
+        if (ok && S.vaultMode) {
+          drop(K.safety);
+          ok = rawSet(K.rev, rev);
+        }
+        if (!ok) {
+          restoreRaw(before);
+          throw new GhError('storage', 'This browser refused to save the new passphrase. The old one is unchanged.');
+        }
+        S.auth = nextAuth;
+        if (nextVault) { vaultKey = nextKey; vaultSalt = nextVault.salt; S.rev = rev; S.safety = null; }
+      });
       clearStorageNotice();
       $('#curPass').value = ''; $('#newPass').value = ''; $('#newPass2').value = '';
       err.textContent = ''; err.hidden = true;
@@ -5351,7 +5396,10 @@ function bindEvents() {
       renderStorageInfo();
       toast(S.vaultMode ? 'Passphrase changed and the vault re-encrypted.' : 'Passphrase changed.');
     } catch (ex) {
-      err.textContent = 'The passphrase could not be changed in this browser.';
+      err.textContent = ex && ex.code === 'pass' ? 'The current passphrase is wrong.'
+        : ex && ex.code === 'conflict' ? 'Another tab changed the register. Reload before changing the passphrase.'
+        : ex && ex.code === 'storage' ? ex.message
+        : 'The passphrase could not be changed in this browser.';
       err.hidden = false;
     } finally {
       btn.disabled = false; btn.textContent = 'Change passphrase';
