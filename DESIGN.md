@@ -214,14 +214,17 @@ The amount in words is lowercase to read as a second, quieter statement.
   pretend a failed lookup is an empty register.
 - **Theme**: applying Dusk/Paper is instant, persists, updates
   `meta[theme-color]` and `color-scheme`, and does not reload.
-- **Export**: serializes the stored register (accounts, cache, snapshots,
-  activity, settings), not only the current tab's memory. A tab opened before a
-  sync or import cannot write a file with empty readings. Import replaces the
-  register after confirmation and keeps the local passphrase.
-- **Saved profiles**: Settings can save named copies of the stored register —
-  accounts, cache, snapshots, activity and settings. Load confirms replacement;
-  Delete removes only the profile. Profiles share the register passphrase, make
-  no GitHub calls, and are not included in Export JSON. Twelve is the limit.
+- **Export**: serializes the current register (accounts, cache, snapshots,
+  activity, settings) and leaves profiles out; a full backup carries profiles.
+  In a plain register the snapshot comes from storage so a tab opened before a
+  sync cannot write empty readings; in vault mode the decrypted in-memory state
+  is the only source. Import replaces the register after confirmation, keeps the
+  local passphrase, and leaves a safety copy.
+- **Saved profiles**: Settings can save named copies of the register — accounts,
+  cache, snapshots, activity and settings. Load confirms replacement; Delete
+  removes only the profile. Profiles share the register passphrase, make no
+  GitHub calls, and are excluded from normal Export JSON (full and encrypted
+  backups include them). Twelve is the limit.
 - **Feed**: type counts refresh with the data; zero-count type chips hide; a
   repeated `PERSONAL` badge is dropped from a single-account feed; mixed feeds
   show `@handle`. Filters stay on one row at 390.
@@ -477,10 +480,13 @@ from the one on screen.
 - Focus returns to the add button, the restored ledger handle, the sheet remove
   control and the corresponding Undo button. Role and type chips preserve focus
   through their rerender. Zero-count role chips are no longer rendered.
-- The point metric is named `Stars · latest 100 repos` in the band, `Stars · 100` in the ledger and `Stars · 100 repos` in the sheet;
-  the reports and docs state the 100-repository page cap. The settings privacy
-  line names GitHub's avatar host, and the token copy no longer claims private
-  repositories will appear.
+- At this stage the point metric was named `Stars · latest 100 repos` in the
+  band, `Stars · 100` in the ledger and `Stars · 100 repos` in the sheet, and the
+  reports and docs stated the 100-repository page cap. The follow-up pass made
+  all three labels scope-aware and added optional all-repository pagination, so
+  this sentence records that pass rather than the current state. The settings
+  privacy line names GitHub's avatar host, and the token copy no longer claims
+  private repositories will appear.
 - An unsaved register keeps a `beforeunload` guard until a full commit succeeds,
   even if the storage notice is dismissed. Add-account is atomic across accounts
   and cache; import/profile load commit auth and all register keys together.
@@ -534,9 +540,10 @@ from the one on screen.
   IP for the rest of the hour; the quota-spent branch used a GitHub-shaped
   `403`, and the timeout used a stalled transport rather than a GitHub outage.
   Firefox, Safari, a real iOS/touch device, screen readers, and native
-  file/confirm dialogs were not used. The 100-repository page is still a cap,
-  not pagination. The app remains one 4,600-line file with no automated test
-  suite, by request.
+  file/confirm dialogs were not used. At this point the 100-repository page was
+  still a cap, not pagination; the follow-up pass below adds an opt-in
+  all-repositories mode. The app remains one HTML file, now with a dependency-free
+  regression harness outside the production file.
 
 **Grades**
 
@@ -550,6 +557,80 @@ from the one on screen.
 
 The design and quality caps are deliberate: the single-file architecture is a
 product requirement, not an accident, and a local `localStorage` app cannot be
-graded as a hosted multi-user service. The 100-repository page is stated rather
-than paginated, and the verification is manual. Normal and failure paths now
-agree with what the interface says.
+graded as a hosted multi-user service. The repository scope is explicit rather
+than implied, and the verification combines manual browser checks with the
+harness. Normal and failure paths now agree with what the interface says.
+
+## 13. Follow-up production pass — 30 Nov 2026
+
+This pass kept the printed world and the one-file client, and closed the twelve
+operational gaps left by the earlier hardening. The working register on 4317 was
+not modified; every live check ran on an isolated 4318 origin.
+
+### Storage and the vault
+
+- Register writes are asynchronous transactions. They check a cross-tab
+  revision token before touching storage, write the whole register or roll back,
+  and bump the revision only after a successful commit. A second tab gets a
+  non-dismissible conflict notice with a Reload action rather than overwriting
+  newer data.
+- Encryption at rest is opt-in. The vault key is PBKDF2-SHA-256 at 310,000
+  iterations over a dedicated salt, AES-GCM 256 encrypts settings, accounts,
+  cache, readings, activity and profiles, and the plaintext register keys are
+  dropped on enable. The auth hash, verifier cache, API meter and revision stay
+  outside the vault; no session bypass exists while a vault is present.
+- Enabling encryption, changing the passphrase and disabling encryption are
+  transactional. A failed re-wrap restores the old auth and vault bytes; a
+  successful passphrase change re-encrypts the vault and drops the now-stale
+  safety copy.
+- A one-slot safety copy is written before import and profile load, and is
+  encrypted when the register is. Full backups include saved profiles; normal
+  exports do not. Encrypted backups are AES-GCM envelopes with their own salt
+  and passphrase and are accepted by the import path.
+
+### Reading, quota and retention
+
+- Full reads fetch profile, repositories and events; Quick skips events. The
+  repository scope is the latest 100 or every public repository, paginated at
+  100 per request with a 10,000-repository safety ceiling. The scope changes the
+  band, ledger and sheet labels rather than claiming both are "all".
+- The sync note shows an up-to-this-many-calls estimate; Sync all and a row
+  read confirm before spending more than the remaining anonymous quota. A
+  configurable freshness window skips recently read accounts, failures expose a
+  Retry failed control, and a renamed GitHub login is migrated with its cache,
+  snapshots and activity (or rejected if the new handle is already present).
+- Snapshot history and activity retention are selectable. Settings writes trim
+  the register immediately and persist settings, snaps and activity together.
+
+### Print, accessibility and security
+
+- `@media print` forces the desktop ledger grid, hides navigation, notices,
+  sheets and controls, and prints the statement or one account sheet on white.
+  The sheet action and the Settings action both use it.
+- Forced-colors and reduced-motion rules remain; the status live region,
+  conflict role, sort headers, dialog focus trap and chart text alternatives are
+  kept. The storage panel exposes usage and persistence as text, not only a bar.
+- A CSP meta tag limits scripts and styles to the inline file, images to GitHub
+  avatars, and network requests to `api.github.com`. Every API request pins
+  `X-GitHub-Api-Version: 2022-11-28`.
+
+### Verification
+
+- Node syntax check on the extracted script: pass. CSS brace balance: 0.
+  Duplicate-ID scan: none.
+- Isolated 4318, Chromium: setup; a live Quick + all-repositories read of
+  `torvalds` and `final-check` with the pinned API version; vault enable,
+  plaintext-key removal, reload, unlock; passphrase change and reload; lock and
+  unlock; full backup, normal export, encrypted backup, encrypted import,
+  safety restore, profile save; two-tab revision conflict; account removal;
+  settings and retention saves. The Full/latest path was exercised in the
+  earlier pass; both payloads share the same scheduler.
+- `tests/serve.js` + `tests/regression.html` on 4399: 9/9 checks pass — setup,
+  settings controls, vault persistence, cross-tab conflict, import/safety,
+  profile + full backup, encrypted backup round-trip, removing encryption, and
+  CSP/API/accessibility invariants. The harness clears only the 4399 origin and
+  makes no GitHub request.
+- Not exercised: the native print dialog and PDF output (the media rules and
+  classes were inspected), `file://` loading (the browser tool accepts HTTP(S)
+  only), a real renamed GitHub account, a >10,000-repository account, screen
+  readers, and non-Chromium engines. The live quota was left with calls to spare.

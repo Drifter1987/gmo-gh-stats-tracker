@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.githubusercontent.com; font-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statement of Accounts — GitHub register</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a1411'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%2393cbb7' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%2393cbb7' stroke-width='.8'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23e06a4e'/%3E%3C/svg%3E">
@@ -1263,6 +1264,58 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
   .sheet__bar .iconbtn::after{width:44px}
   .toast__undo{min-width:44px;min-height:44px;padding:0 2px}
 }
+
+/* ============================================================
+   15. BACKUP, RETENTION, ENCRYPTION AND PRINT
+   ============================================================ */
+.retrybtn{flex:none;margin-right:2px}
+.check em{display:block;font-style:normal;font-size:10px;line-height:1.35;color:var(--ink-2);margin-top:2px;letter-spacing:0;text-transform:none;font-weight:400}
+.storagepanel{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.storagebar{height:6px;border:1px solid var(--rule);background:var(--well);overflow:hidden}
+.storagebar i{display:block;height:100%;width:0;background:var(--green);transition:width .25s ease}
+.storagebar i.is-full{background:var(--verm)}
+.storage__line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10.5px;line-height:1.4;color:var(--ink-2);margin:0}
+.storage__line b{color:var(--ink);font-weight:600}
+.backupgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.backupgrid .art__actions{margin:0;padding-bottom:1px}
+.safetyline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
+.safetyline p{font-size:10.5px;line-height:1.4;color:var(--ink-2);margin:0}
+.safetyline b{color:var(--ink);font-weight:600}
+.vaultstate--on{color:var(--green-3);font-weight:600}
+@media (max-width:700px){
+  .backupgrid{grid-template-columns:minmax(0,1fr)}
+  .backupgrid .art__actions{padding-bottom:0}
+}
+@media (forced-colors:active){
+  .btn,.chip,.field input,.field select,.field textarea,.storagebar,.storagebar i{border:1px solid ButtonText}
+  .state i,.storagebar i{forced-color-adjust:none}
+  :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
+  .lrow:hover,.lrow:focus-within{background:none}
+}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#000!important}
+  body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .rail,.topbar,.toolbar,.addpanel,.notice,.toasts,.foot,.skip,.scrim,.gate,.sheet__bar,.sheet__foot,.sheet__actions,.sheet__inner .notebox,.lrow__act,.meta-hide{display:none!important}
+  .stage{display:block!important;margin:0!important;padding:0!important;min-height:0!important}
+  #main{padding:0!important;overflow:visible!important;height:auto!important}
+  #view-activity,#view-settings{display:none!important}
+  #view-statement{display:block!important}
+  body.sheet-open #view-statement,body.print-sheet #view-statement,body.print-all .sheet{display:none!important}
+  body.print-all #view-statement{display:block!important}
+  body.sheet-open #sheet,body.print-sheet #sheet{display:block!important;position:static!important;width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#000!important;overflow:visible!important}
+  body.sheet-open .sheet__body,body.print-sheet .sheet__body{overflow:visible!important;padding:0!important}
+  html,body{overflow:visible!important;height:auto!important}
+  .band{background:var(--plate)!important;color:var(--band-ink)!important;break-inside:avoid}
+  .ledger{--cols:minmax(130px,1.5fr) 52px 58px 44px 54px 70px 0;border-color:#000}
+  .ledger__head{display:grid!important;grid-template-columns:var(--cols);height:auto}
+  .lrow{grid-template-columns:var(--cols)!important;grid-template-areas:none!important;grid-template-rows:auto!important;min-height:40px;break-inside:avoid}
+  .lrow > *{grid-area:auto!important}
+  .reports{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;break-inside:avoid}
+  .report{break-inside:avoid}
+  a{color:inherit!important;text-decoration:none!important}
+  .btn--danger,.tag--personal,.tag--work,.tag--client,.tag--org,.tag--bot{border-color:#000!important;color:#000!important;background:#fff!important}
+}
 </style>
 </head>
 <body>
@@ -1298,6 +1351,10 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
             <label for="setupPass2">Passphrase, once more</label>
             <input id="setupPass2" type="password" autocomplete="new-password">
           </div>
+          <label class="check" id="setupEncryptRow" for="setupEncrypt">
+            <input type="checkbox" id="setupEncrypt">
+            <span>Encrypt this register on this disk<em>Stronger at rest. The passphrase is required after every reload, and there is no recovery if it is lost.</em></span>
+          </label>
         </div>
 
         <div class="stack" id="gateUnlockFields" hidden>
@@ -1401,6 +1458,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
       </div>
       <div class="topbar__r">
         <p class="syncnote" id="syncNote"><b>Not synced</b>No readings yet</p>
+        <button class="btn btn--ghost btn--sm retrybtn" id="retryFailedBtn" type="button" hidden>Retry failed</button>
         <button class="btn btn--primary" id="syncAllBtn" type="button">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.4 7a5.5 5.5 0 1 0-1.3 4.6" stroke-linecap="round"/><path d="M13.6 2.6v4.5H9.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="sync__long">Sync all</span><span class="sync__short">Sync</span>
@@ -1408,9 +1466,10 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
       </div>
     </header>
 
-    <div class="notice" id="notice" hidden>
+    <div class="notice" id="notice" hidden role="status" aria-live="polite">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.6M8 11h.01" stroke-linecap="round"/></svg>
       <p id="noticeText"></p>
+      <button type="button" id="noticeAction" hidden>Reload</button>
       <button type="button" id="noticeClose">Dismiss</button>
     </div>
 
@@ -1444,7 +1503,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
         <div class="band">
           <canvas class="band__seal" id="bandSeal" width="296" height="296" aria-hidden="true"></canvas>
           <div class="amount">
-            <p class="amount__label" title="Summed across the 100 most recently updated public repositories per account">Stars · latest 100 repos</p>
+            <p class="amount__label" id="bandStarsLabel" title="Summed across the most recently updated public repositories per account">Stars · latest 100 repos</p>
             <p class="amount__fig" id="totStars">0</p>
             <p class="amount__words" id="totWords">nil</p>
           </div>
@@ -1503,7 +1562,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
         <div class="ledger" id="ledger" role="table" aria-label="Accounts in this register">
           <div class="ledger__head" role="row">
             <div class="ledger__c" role="columnheader" aria-sort="descending"><button type="button" data-sort="login">Account<span class="arrow">↑</span></button></div>
-            <div class="ledger__c ledger__c--r" role="columnheader" aria-sort="none"><button type="button" data-sort="stars" title="Summed across the 100 most recently updated public repositories per account">Stars · 100<span class="arrow">↓</span></button></div>
+            <div class="ledger__c ledger__c--r" role="columnheader" aria-sort="none"><button type="button" data-sort="stars" id="ledgerStarsBtn" title="Summed across the most recently updated public repositories per account"><span id="ledgerStarsLabel">Stars · 100</span><span class="arrow">↓</span></button></div>
             <div class="ledger__c ledger__c--r" role="columnheader" aria-sort="none"><button type="button" data-sort="followers">Followers<span class="arrow">↓</span></button></div>
             <div class="ledger__c ledger__c--r" role="columnheader" aria-sort="none"><button type="button" data-sort="repos">Repos<span class="arrow">↓</span></button></div>
             <div class="ledger__c ledger__c--r" role="columnheader" aria-sort="none"><button type="button" data-sort="events">30 days<span class="arrow">↓</span></button></div>
@@ -1522,7 +1581,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
           </section>
           <section class="report" aria-labelledby="chartLangTitle">
             <h2 id="chartLangTitle">Holdings by language</h2>
-            <p class="report__note">Primary language of up to 100 most recently updated public repositories per account, as GitHub reports it.</p>
+            <p class="report__note" id="langsNote">Primary language of up to 100 most recently updated public repositories per account, as GitHub reports it.</p>
             <div class="langs" id="langs"></div>
           </section>
         </div>
@@ -1629,6 +1688,65 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
             </form>
           </section>
 
+          <section class="art art--wide" aria-labelledby="setReadingTitle">
+            <h2 id="setReadingTitle">Reading &amp; retention</h2>
+            <p class="art__note">Full reads spend three requests per account; Quick skips public events and spends two. Reading every public repository costs one request per 100 repositories. The meter shows what is left before a sync starts.</p>
+            <form id="readingForm" class="stack" novalidate>
+              <div class="grid2">
+                <div class="field">
+                  <label for="setSyncMode">Sync depth</label>
+                  <select id="setSyncMode">
+                    <option value="full">Full — profile, repositories, events</option>
+                    <option value="quick">Quick — skip events</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setRepoScope">Repository read</label>
+                  <select id="setRepoScope">
+                    <option value="latest">Latest 100 repositories</option>
+                    <option value="all">All public repositories</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="setFresh">Skip fresh accounts</label>
+                  <select id="setFresh">
+                    <option value="0">Off — always read</option>
+                    <option value="2">Read in the last 2 minutes</option>
+                    <option value="10">Read in the last 10 minutes</option>
+                    <option value="30">Read in the last 30 minutes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="setSnapDays">Snapshot history</label>
+                  <select id="setSnapDays">
+                    <option value="90">90 days</option>
+                    <option value="180">180 days</option>
+                    <option value="365">365 days</option>
+                    <option value="730">730 days</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="setActivityLimit">Activity entries kept</label>
+                  <select id="setActivityLimit">
+                    <option value="200">200</option>
+                    <option value="400">400</option>
+                    <option value="800">800</option>
+                    <option value="1200">1,200</option>
+                  </select>
+                </div>
+                <p class="art__fine">Shorter retention keeps browser storage smaller. Old readings and events are removed at the next save.</p>
+              </div>
+              <div class="art__actions">
+                <button class="btn btn--second btn--sm" type="submit">Save reading settings</button>
+                <span class="saved" id="readingSaved" aria-live="polite"></span>
+              </div>
+            </form>
+          </section>
+
           <section class="art" aria-labelledby="setPassTitle">
             <h2 id="setPassTitle">Passphrase</h2>
             <p class="art__note">Changing the phrase re-derives the hash. Accounts and readings stay exactly where they are.</p>
@@ -1655,6 +1773,24 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
             </form>
           </section>
 
+          <section class="art" aria-labelledby="setVaultTitle">
+            <h2 id="setVaultTitle">On this disk</h2>
+            <p class="art__note" id="vaultNote">The passphrase normally guards the screen, not the stored data. Encrypting at rest wraps the accounts, readings, activity and saved profiles in AES-GCM; only the passphrase opens them.</p>
+            <p class="art__fine" id="vaultState">Checking encryption…</p>
+            <form id="vaultForm" class="stack" novalidate>
+              <div class="field">
+                <label for="vaultPass">Current passphrase</label>
+                <input id="vaultPass" type="password" autocomplete="current-password" aria-describedby="vaultHint">
+                <p class="field__hint" id="vaultHint">Encryption is opt-in. Once enabled, the passphrase is required after every reload; remembering the session is disabled. There is no recovery if it is lost.</p>
+              </div>
+              <div class="art__actions">
+                <button class="btn btn--second btn--sm" type="button" id="vaultEnable">Encrypt at rest</button>
+                <button class="btn btn--ghost btn--sm" type="button" id="vaultDisable" hidden>Remove encryption</button>
+                <span class="saved" id="vaultSaved" aria-live="polite"></span>
+              </div>
+            </form>
+          </section>
+
           <section class="art" aria-labelledby="setTokenTitle">
             <h2 id="setTokenTitle">Session token</h2>
             <p class="art__note">Optional. GitHub gives anonymous callers <b>60 API calls an hour per IP</b>; sync and verification calls share that pool. A personal access token raises the limit to 5,000. The app reads public endpoints only, so private repositories do not appear. The token is held in memory for this tab and is never written to storage.</p>
@@ -1669,14 +1805,38 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
             <p class="art__fine" id="tokenState">No token. GitHub's anonymous limit is <b>60 calls an hour per IP</b>, shared by this app's sync and verification calls.</p>
           </section>
 
-          <section class="art" aria-labelledby="setDataTitle">
-            <h2 id="setDataTitle">Data</h2>
-            <p class="art__note">Export carries the current accounts, readings and activity as one JSON file. Saved profiles are not included. The passphrase is never included; import replaces the current register after a confirmation.</p>
+          <section class="art art--wide" aria-labelledby="setDataTitle">
+            <h2 id="setDataTitle">Backup &amp; storage</h2>
+            <p class="art__note">The register lives in this browser alone. Export is the portable copy; a full backup also carries saved profiles. Import replaces the current register after confirmation and leaves a safety copy.</p>
+            <div class="storagepanel">
+              <div class="storagebar" aria-hidden="true"><i id="storageBar"></i></div>
+              <p class="storage__line"><span id="storageUsage">Measuring this register…</span><span id="storagePersist">Persistence unknown</span></p>
+              <div class="art__actions">
+                <button class="btn btn--second btn--sm" type="button" id="persistBtn">Ask the browser to keep this register</button>
+              </div>
+            </div>
             <div class="art__actions">
-              <button class="btn btn--second btn--sm" type="button" id="exportBtn">Export JSON</button>
+              <button class="btn btn--second btn--sm" type="button" id="exportBtn">Export register</button>
+              <button class="btn btn--second btn--sm" type="button" id="fullBackupBtn">Full backup</button>
+              <button class="btn btn--second btn--sm" type="button" id="printBtn">Print / PDF</button>
               <label class="btn btn--second btn--sm btn--file">Import JSON<input type="file" id="importFile" accept="application/json,.json"></label>
             </div>
+            <div class="backupgrid">
+              <div class="field">
+                <label for="backupPass">Passphrase for an encrypted backup or import</label>
+                <input id="backupPass" type="password" autocomplete="off" spellcheck="false" placeholder="Leave empty for plain JSON">
+                <p class="field__hint">Encrypted files use AES-GCM. A plain backup includes the same public data but no passphrase.</p>
+              </div>
+              <div class="art__actions">
+                <button class="btn btn--second btn--sm" type="button" id="encryptedBackupBtn">Encrypted backup</button>
+              </div>
+            </div>
+            <p class="art__fine" id="lastBackup" aria-live="polite"></p>
             <p class="art__fine" id="importNote"></p>
+            <div class="safetyline" id="safetyLine" hidden>
+              <p id="safetyText"></p>
+              <button class="btn btn--ghost btn--sm" type="button" id="restoreSafetyBtn">Restore safety copy</button>
+            </div>
           </section>
 
           <section class="art art--reset" aria-labelledby="setResetTitle">
@@ -1698,7 +1858,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
 
           <section class="art art--wide art--note art--last" aria-labelledby="setAboutTitle">
             <h2 id="setAboutTitle">What this is</h2>
-            <p><b>One HTML file with no server behind it.</b> Accounts, readings, saved profiles and the passphrase hash live in this browser's storage. The passphrase is stretched with PBKDF2-SHA-256 at 310,000 iterations and is never transmitted. It guards this screen, not the disk: anyone with access to this browser profile can read the stored data.</p>
+            <p><b>One HTML file with no server behind it.</b> Accounts, readings, saved profiles and the passphrase hash live in this browser's storage. The passphrase is stretched with PBKDF2-SHA-256 at 310,000 iterations and is never transmitted. It guards this screen, not the disk unless encryption at rest is turned on: anyone with access to an unencrypted browser profile can read the stored data.</p>
             <p>Figures come from the public GitHub API. There is no GitHub sign-in here — GitHub's OAuth exchange needs a server and a client secret, which a single file cannot hold. A token, if you add one, lives only in this tab's memory and disappears on reload.</p>
             <ul>
               <li>No account, no analytics, no request beyond GitHub's API and avatar host.</li>
@@ -1779,21 +1939,39 @@ function sealPalette(plate) {
 const K = {
   auth: 'ghat.v1.auth', session: 'ghat.v1.session', remember: 'ghat.v1.remember', throttle: 'ghat.v1.throttle',
   settings: 'ghat.v1.settings', accounts: 'ghat.v1.accounts', cache: 'ghat.v1.cache', snaps: 'ghat.v1.snaps',
-  activity: 'ghat.v1.activity', meta: 'ghat.v1.meta', verify: 'ghat.v1.verify', profiles: 'ghat.v1.profiles'
+  activity: 'ghat.v1.activity', meta: 'ghat.v1.meta', verify: 'ghat.v1.verify', profiles: 'ghat.v1.profiles',
+  rev: 'ghat.v1.rev', vault: 'ghat.v1.vault', safety: 'ghat.v1.safety'
 };
 const LABELS = ['Personal', 'Work', 'Client', 'Org', 'Bot'];
 const PBKDF2_ITER = 310000;
 const PROFILE_LIMIT = 12;
+const REGISTER_KEYS = new Set([K.settings, K.accounts, K.cache, K.snaps, K.activity, K.profiles]);
+let vaultKey = null;
+let vaultSalt = '';
 
 function read(key, fallback = null) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   catch (e) { return fallback; }
 }
+function rawGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function rawSet(key, raw) { try { localStorage.setItem(key, raw); return true; } catch (e) { return false; } }
+function isRegisterKey(key) { return REGISTER_KEYS.has(key); }
 function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
-  catch (e) { return false; }
+  /* Register data must go through writeTransaction so the vault and the
+     cross-tab revision cannot be bypassed. */
+  if (S.vaultMode && isRegisterKey(key)) return false;
+  return rawSet(key, JSON.stringify(value));
 }
 function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+function ensureRevision() {
+  let rev = rawGet(K.rev) || '';
+  if (!rev) { rev = randomB64(9); rawSet(K.rev, rev); }
+  S.rev = rev;
+}
+function revisionChanged() {
+  const current = rawGet(K.rev) || '';
+  return !!(S.rev && current && current !== S.rev);
+}
 function hasStorage() {
   try { const k = 'ghat.v1.probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; }
   catch (e) { return false; }
@@ -1863,13 +2041,14 @@ function mulberry32(a) {
    ============================================================ */
 const S = {
   auth: null, name: '', view: 'statement', gateMode: 'setup', gateBusy: false,
-  accounts: [], cache: {}, snaps: {}, activity: [], settings: {}, meta: {},
+  accounts: [], cache: {}, snaps: {}, activity: [], profiles: [], settings: {}, meta: {},
   query: '', role: 'all', sort: { key: 'stars', dir: -1 },
   feedAccount: 'all', feedType: 'all',
-  sync: { running: false, aborted: false, done: 0, total: 0, ok: 0, fail: 0 },
+  sync: { running: false, aborted: false, done: 0, total: 0, ok: 0, fail: 0, skipped: 0, renamed: 0 },
   sheet: null, lastFocus: null, confirmRemove: null, undoPending: [],
   dsToken: null, storageFailed: false, registerUnsaved: false, idleTimer: 0, lastActivity: Date.now(),
   verify: null, verifyTimer: 0, verifySeq: 0, verifyCache: {},
+  rev: '', vaultMode: false, conflict: false, safety: null,
   throttleTimer: 0, toastTimer: 0
 };
 
@@ -1882,7 +2061,12 @@ function randomB64(bytes = 16) {
   return btoa(String.fromCharCode(...u));
 }
 function bufferB64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const u = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  }
+  return btoa(s);
 }
 function b64Buffer(str) {
   const bin = atob(str);
@@ -1898,11 +2082,47 @@ async function derive(pass, saltB64, iterations = PBKDF2_ITER) {
   );
   return bufferB64(bits);
 }
+async function deriveAesKey(pass, saltB64, iterations = PBKDF2_ITER) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64Buffer(saltB64), iterations, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+async function encryptState(key, state) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = new TextEncoder().encode(JSON.stringify(state));
+  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+  return { iv: bufferB64(iv), data: bufferB64(cipher) };
+}
+async function decryptState(env, pass, key) {
+  if (!env || env.enc !== 'AES-GCM' || !env.salt || !env.iv || !env.data) throw new Error('vault');
+  const k = key || await deriveAesKey(pass, env.salt, env.iter || PBKDF2_ITER);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64Buffer(env.iv) }, k, b64Buffer(env.data));
+  return { state: JSON.parse(new TextDecoder().decode(plain)), key: k };
+}
+function vaultEnvelope() {
+  const raw = rawGet(K.vault);
+  if (!raw) return null;
+  try { return JSON.parse(raw); }
+  catch (e) { throw new GhError('vault', 'The encrypted register is damaged and cannot be read.'); }
+}
+function vaultExists() { return !!rawGet(K.vault); }
+function registerState() {
+  return { settings: S.settings, accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, profiles: S.profiles };
+}
+function normalizeProfiles(list) {
+  return (Array.isArray(list) ? list : []).filter(p => isRecord(p) && p.id && typeof p.name === 'string')
+    .map(p => Object.assign({}, p, { name: p.name.slice(0, 40) })).slice(0, PROFILE_LIMIT);
+}
 
 /* ============================================================
    SESSION + THROTTLE
    ============================================================ */
 function sessionValid() {
+  /* An encrypted vault cannot be opened from a remembered session: the
+     passphrase is needed to derive its key on every reload. */
+  if (vaultExists()) return false;
   const now = Date.now();
   const remembered = read(K.remember);
   if (remembered && remembered.exp > now) return true;
@@ -1916,6 +2136,7 @@ function startSession(remember) {
   const exp = Date.now() + (remember ? 30 : 1) * DAY;
   try { sessionStorage.removeItem(K.session); } catch (e) {}
   drop(K.remember);
+  if (vaultExists()) return;
   if (remember) write(K.remember, { exp });
   else { try { sessionStorage.setItem(K.session, JSON.stringify({ exp })); } catch (e) {} }
 }
@@ -1952,6 +2173,7 @@ function showGate(mode) {
   document.title = 'Statement of Accounts — GitHub register';
 
   const setup = mode === 'setup';
+  const encrypted = vaultExists();
   $('#gateSetupFields').hidden = !setup;
   $('#gateUnlockFields').hidden = setup;
   $('#gateForgot').hidden = setup;
@@ -1962,9 +2184,14 @@ function showGate(mode) {
     : 'The register of <strong>' + esc(S.auth ? S.auth.name : 'the holder') + '</strong>. Enter the passphrase to open it.';
   $('#gateFoot').textContent = setup
     ? 'A local gate, not a GitHub sign-in. The passphrase is stretched with PBKDF2-SHA-256 and stays in this browser; no account is created and nothing is sent anywhere.'
-    : 'The gate protects this screen, not the disk. Someone with access to this browser profile can read the stored data.';
+    : encrypted
+      ? 'Encrypted at rest with AES-GCM. The passphrase is required after every reload and cannot be recovered.'
+      : 'The gate protects this screen, not the disk. Someone with access to this browser profile can read the stored data.';
   ['#setupName', '#setupPass', '#setupPass2', '#unlockPass'].forEach(s => { const el = $(s); if (el) el.value = ''; });
-  $('#gateRemember').checked = true;
+  if (setup) { $('#setupEncrypt').checked = false; }
+  $('#setupEncryptRow').hidden = !setup;
+  $('#gateRememberRow').hidden = encrypted || (setup && $('#setupEncrypt').checked);
+  $('#gateRemember').checked = !encrypted;
   paintGateSeal();
   refreshThrottle();
   setTimeout(() => { const f = setup ? $('#setupName') : $('#unlockPass'); if (f) f.focus(); }, 60);
@@ -2006,19 +2233,31 @@ async function onGateSubmit(e) {
     S.gateBusy = true;
     $('#gateSubmit').disabled = true;
     $('#gateSubmit').textContent = 'Stretching the passphrase…';
+    let committed = false;
     try {
       const salt = randomB64(16);
       const hash = await derive(p1, salt);
       const auth = { name, salt, hash, iter: PBKDF2_ITER, createdAt: Date.now() };
       if (!write(K.auth, auth)) throw new Error('storage');
       S.auth = auth;
-      write(K.settings, { name, autoLock: 15, lockOnHide: false, theme: currentTheme() });
+      ensureRevision();
+      const initial = {
+        name, autoLock: 15, lockOnHide: false, theme: currentTheme(), plate: currentTheme() === 'paper' ? 'paper' : 'dusk',
+        syncMode: 'full', repoScope: 'latest', freshMinutes: 10, snapDays: 180, activityLimit: 400,
+        lastExportAt: 0, lastBackupAt: 0
+      };
+      S.settings = initial;
+      S.accounts = []; S.cache = {}; S.snaps = {}; S.activity = []; S.profiles = [];
+      if ($('#setupEncrypt').checked) await enableVault(p1, true);
+      else if (!await writeTransaction([[K.settings, initial]])) throw new Error('storage');
+      committed = true;
       startSession($('#gateRemember').checked);
       $('#gateSubmit').textContent = 'Opening…';
-      openRegister();
+      await openRegister(p1);
     } catch (err) {
+      if (!committed) { drop(K.auth); drop(K.rev); S.auth = null; }
       S.gateBusy = false;
-      gateError(err.message === 'storage' ? 'The browser refused to store the register. Storage may be full or blocked.' : 'The passphrase could not be stretched. Web Crypto may be unavailable.');
+      gateError(err.message && err.message !== 'storage' ? err.message : 'The browser refused to store the register. Storage may be full or blocked.');
       if (S.gateMode === 'setup') $('#gateSubmit').textContent = 'Create the register';
       $('#gateSubmit').disabled = false;
     }
@@ -2044,22 +2283,26 @@ async function onGateSubmit(e) {
     }
     write(K.throttle, { fails: 0, until: 0 });
     startSession($('#gateRemember').checked);
-    openRegister();
+    $('#gateSubmit').textContent = 'Opening…';
+    await openRegister(pass);
   } catch (err) {
     S.gateBusy = false;
-    gateError('The passphrase could not be checked in this browser.');
+    gateError(err && err.code === 'vault'
+      ? 'The encrypted register could not be opened. The passphrase matched, but the stored vault is damaged or from another browser.'
+      : 'The passphrase could not be checked in this browser.');
     $('#gateSubmit').textContent = 'Unlock the register';
     $('#gateSubmit').disabled = false;
   }
 }
 
-function openRegister() {
+async function openRegister(pass) {
   S.gateBusy = false;
   S.gateMode = 'open';
   S.lastActivity = Date.now();
+  await loadRegister(pass);
   $('#gate').hidden = true;
   $('#app').hidden = false;
-  loadRegister();
+  if ($('#notice') && $('#notice').dataset.kind === 'conflict') setNotice('');
   renderAll();
   setSyncBusy(false);
   armIdle();
@@ -2069,11 +2312,17 @@ function openRegister() {
 }
 function lockRegister() {
   if ($('#app').hidden) return;
+  if (S.sync.running) S.sync.aborted = true;
   closeSheet(true);
   dismissToast();
   clearUndo();
   endSession();
   clearTimeout(S.idleTimer);
+  /* Drop the vault key. The encrypted bytes on disk are the only copy that
+     matters while the gate is closed; a reload or unlock derives the key again. */
+  vaultKey = null;
+  vaultSalt = '';
+  S.dsToken = null;
   const name = S.settings.name || (S.auth && S.auth.name) || 'the holder';
   S.auth = read(K.auth) || S.auth;
   if (S.auth) S.auth.name = S.auth.name || name;
@@ -2095,38 +2344,82 @@ function noteActivity() {
 }
 
 async function wipeEverything() {
+  if (S.accounts.length) await downloadFullBackup('before-reset');
+  vaultKey = null; vaultSalt = '';
+  S.registerUnsaved = false;
+  S.storageFailed = false;
   try {
     Object.values(K).forEach(k => localStorage.removeItem(k));
     Object.keys(localStorage).filter(k => k.indexOf('ghat.v1.') === 0).forEach(k => localStorage.removeItem(k));
     sessionStorage.clear();
   } catch (e) {}
-  location.reload();
+  setTimeout(() => location.reload(), 250);
 }
 
 /* ============================================================
    DATA LOAD
    ============================================================ */
-function loadRegister() {
-  S.auth = read(K.auth) || S.auth;
-  const settingsRaw = read(K.settings, {});
+function applyState(state) {
+  state = isRecord(state) ? state : {};
+  const settingsRaw = state.settings;
   const settings = isRecord(settingsRaw) ? settingsRaw : {};
   const savedPlate = settings.plate === 'paper' || settings.plate === 'dusk' ? settings.plate : (settings.theme === 'paper' ? 'paper' : 'dusk');
   const authName = S.auth && typeof S.auth.name === 'string' ? S.auth.name : 'Register';
-  S.settings = Object.assign({ name: authName, autoLock: 15, lockOnHide: false, theme: 'dusk', plate: savedPlate }, settings);
+  S.settings = Object.assign({
+    name: authName, autoLock: 15, lockOnHide: false, theme: 'dusk', plate: savedPlate,
+    syncMode: 'full', repoScope: 'latest', freshMinutes: 10, snapDays: 180, activityLimit: 400,
+    lastExportAt: 0, lastBackupAt: 0
+  }, settings);
   S.settings.name = (typeof S.settings.name === 'string' && S.settings.name.trim() ? S.settings.name : authName).trim().slice(0, 40);
   S.settings.autoLock = [5, 15, 30, 60, 0].indexOf(Number(S.settings.autoLock)) >= 0 ? Number(S.settings.autoLock) : 15;
   S.settings.lockOnHide = !!S.settings.lockOnHide;
+  S.settings.syncMode = settings.syncMode === 'quick' ? 'quick' : 'full';
+  S.settings.repoScope = settings.repoScope === 'all' ? 'all' : 'latest';
+  S.settings.freshMinutes = [0, 2, 10, 30].indexOf(Number(settings.freshMinutes)) >= 0 ? Number(settings.freshMinutes) : 10;
+  S.settings.snapDays = [90, 180, 365, 730].indexOf(Number(settings.snapDays)) >= 0 ? Number(settings.snapDays) : 180;
+  S.settings.activityLimit = [200, 400, 800, 1200].indexOf(Number(settings.activityLimit)) >= 0 ? Number(settings.activityLimit) : 400;
+  S.settings.lastExportAt = finiteNumber(settings.lastExportAt, 0);
+  S.settings.lastBackupAt = finiteNumber(settings.lastBackupAt, 0);
   applyTheme(S.settings.theme);
   S.settings.theme = currentTheme();
   if (S.settings.theme !== 'ios') S.settings.plate = S.settings.theme;
   S.name = S.settings.name;
-  S.accounts = normalizeAccounts(read(K.accounts), false);
-  S.cache = normalizeCache(read(K.cache));
-  S.snaps = normalizeSnaps(read(K.snaps));
+  S.accounts = normalizeAccounts(state.accounts, false);
+  S.cache = normalizeCache(state.cache);
+  S.snaps = normalizeSnaps(state.snaps);
   const allowed = new Set(S.accounts.map(a => a.login));
   Object.keys(S.cache).forEach(login => { if (!allowed.has(login)) delete S.cache[login]; });
   Object.keys(S.snaps).forEach(login => { if (!allowed.has(login)) delete S.snaps[login]; });
-  S.activity = normalizeActivity(read(K.activity)).filter(e => allowed.has(e.login));
+  S.activity = normalizeActivity(state.activity).filter(e => allowed.has(e.login));
+  S.profiles = normalizeProfiles(state.profiles);
+  trimRetention();
+}
+
+async function loadRegister(pass) {
+  S.auth = read(K.auth) || S.auth;
+  const env = vaultEnvelope();
+  let state;
+  if (env) {
+    if (!pass) throw new GhError('vault', 'The encrypted register needs its passphrase.');
+    try {
+      const opened = await decryptState(env, pass);
+      state = opened.state;
+      vaultKey = opened.key;
+      vaultSalt = env.salt;
+      S.vaultMode = true;
+    } catch (e) {
+      throw new GhError('vault', 'The encrypted register could not be opened.');
+    }
+  } else {
+    S.vaultMode = false;
+    vaultKey = null;
+    vaultSalt = '';
+    state = {
+      settings: read(K.settings, {}), accounts: read(K.accounts), cache: read(K.cache),
+      snaps: read(K.snaps), activity: read(K.activity), profiles: read(K.profiles, [])
+    };
+  }
+  applyState(state);
   const metaRaw = read(K.meta, {});
   S.meta = Object.assign({ limit: 60, remaining: 60, reset: 0, at: 0 }, isRecord(metaRaw) ? metaRaw : {});
   S.meta.limit = Math.max(1, finiteNumber(S.meta.limit, 60));
@@ -2144,37 +2437,286 @@ function loadRegister() {
   const verifyRaw = read(K.verify, {});
   S.verifyCache = isRecord(verifyRaw) ? verifyRaw : {};
   S.dsToken = null;
+  S.conflict = false;
+  S.registerUnsaved = false;
+  S.storageFailed = false;
+  S.safety = safetyInfo();
+  ensureRevision();
 }
-function writeTransaction(entries) {
-  const before = entries.map(([key]) => {
-    let raw = null;
-    try { raw = localStorage.getItem(key); } catch (e) {}
-    return { key, raw };
+
+async function saveVault() {
+  if (!S.vaultMode || !vaultKey || !vaultSalt) return false;
+  try {
+    const enc = await encryptState(vaultKey, registerState());
+    const env = {
+      app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
+      salt: vaultSalt, iv: enc.iv, data: enc.data, at: Date.now()
+    };
+    return rawSet(K.vault, JSON.stringify(env));
+  } catch (e) { return false; }
+}
+function snapshotRaw(keys) {
+  return Array.from(new Set(keys)).map(key => ({ key, raw: rawGet(key) }));
+}
+function restoreRaw(before) {
+  before.forEach(({ key, raw }) => {
+    try { if (raw == null) localStorage.removeItem(key); else localStorage.setItem(key, raw); } catch (e) {}
   });
-  for (const [key, value] of entries) {
-    if (!write(key, value)) {
-      /* Best effort: put every key back the way it was before the commit. */
-      before.forEach(({ key, raw }) => {
-        try { if (raw == null) localStorage.removeItem(key); else localStorage.setItem(key, raw); } catch (e) {}
-      });
-      return false;
+}
+
+async function writeTransaction(entries) {
+  if (S.conflict) { markConflict(); return false; }
+  if (revisionChanged()) { markConflict(); return false; }
+  const touchesRegister = entries.some(([key]) => isRegisterKey(key));
+  if (touchesRegister && S.vaultMode && !vaultKey) return false;
+  const newRev = touchesRegister ? randomB64(9) : '';
+  const keys = entries.map(([key]) => key).concat(touchesRegister ? [K.rev] : []);
+  if (S.vaultMode && touchesRegister) keys.push(K.vault);
+  const before = snapshotRaw(keys);
+  let ok = true;
+  if (S.vaultMode && touchesRegister) {
+    for (const [key, value] of entries) {
+      if (!isRegisterKey(key) && !write(key, value)) { ok = false; break; }
     }
+    if (ok) ok = await saveVault();
+    if (ok) ok = rawSet(K.rev, newRev);
+  } else {
+    for (const [key, value] of entries) {
+      if (key === K.rev) { ok = rawSet(K.rev, String(value)); }
+      else if (!write(key, value)) { ok = false; }
+      if (!ok) break;
+    }
+    if (ok && touchesRegister) ok = rawSet(K.rev, newRev);
   }
+  if (!ok) {
+    /* Best effort: put every key back the way it was before the commit. */
+    restoreRaw(before);
+    return false;
+  }
+  if (touchesRegister) { S.rev = newRev; S.conflict = false; }
   return true;
 }
 function registerEntries() {
   return [
     [K.accounts, S.accounts], [K.cache, S.cache],
     [K.snaps, S.snaps], [K.activity, S.activity],
-    [K.settings, S.settings], [K.meta, S.meta]
+    [K.settings, S.settings], [K.profiles, S.profiles], [K.meta, S.meta]
   ];
 }
-function persistAccounts() { return notePersist(write(K.accounts, S.accounts)); }
-function persistCache() { return notePersist(write(K.cache, S.cache)); }
-function persistAll() {
-  const ok = writeTransaction(registerEntries());
+
+async function persistAccounts() { return notePersist(await writeTransaction([[K.accounts, S.accounts]])); }
+async function persistCache() { return notePersist(await writeTransaction([[K.cache, S.cache]])); }
+async function persistProfiles() { return notePersist(await writeTransaction([[K.profiles, S.profiles]])); }
+async function persistSettings() { return notePersist(await writeTransaction([[K.settings, S.settings]])); }
+async function persistAll() {
+  const ok = await writeTransaction(registerEntries());
   S.registerUnsaved = !ok;
   return notePersist(ok);
+}
+
+async function enableVault(pass, fromSetup) {
+  if (revisionChanged()) { markConflict(); throw new GhError('conflict', 'Another tab changed the register. Reload before encrypting.'); }
+  const hash = await derive(pass, S.auth.salt, S.auth.iter || PBKDF2_ITER);
+  if (hash !== S.auth.hash) throw new GhError('pass', 'That passphrase does not match the register.');
+  const salt = randomB64(16);
+  const key = await deriveAesKey(pass, salt);
+  let env;
+  try {
+    const enc = await encryptState(key, registerState());
+    env = {
+      app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
+      salt, iv: enc.iv, data: enc.data, at: Date.now()
+    };
+  } catch (e) {
+    throw new GhError('storage', 'The register could not be encrypted in this browser.');
+  }
+  if (!rawSet(K.vault, JSON.stringify(env))) throw new GhError('storage', 'The browser refused to store the encrypted register.');
+  REGISTER_KEYS.forEach(drop);
+  drop(K.safety);
+  S.vaultMode = true;
+  vaultKey = key;
+  vaultSalt = salt;
+  S.safety = null;
+  S.registerUnsaved = false;
+  S.conflict = false;
+  endSession();
+  ensureRevision();
+  return true;
+}
+
+function disableVault() {
+  if (!S.vaultMode) return true;
+  if (revisionChanged()) { markConflict(); return false; }
+  const entries = registerEntries();
+  const before = snapshotRaw(entries.map(([key]) => key).concat([K.rev, K.vault]));
+  let ok = true;
+  for (const [key, value] of entries) {
+    if (!rawSet(key, JSON.stringify(value))) { ok = false; break; }
+  }
+  const rev = randomB64(9);
+  if (ok) ok = rawSet(K.rev, rev);
+  if (!ok) { restoreRaw(before); return false; }
+  drop(K.vault);
+  drop(K.safety);
+  S.vaultMode = false;
+  vaultKey = null;
+  vaultSalt = '';
+  S.safety = null;
+  S.rev = rev;
+  S.conflict = false;
+  S.registerUnsaved = false;
+  S.storageFailed = false;
+  return true;
+}
+
+function safetyInfo() {
+  try {
+    const raw = rawGet(K.safety);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return { at: finiteNumber(data.at, 0), reason: cleanText(data.reason, 80), encrypted: data.enc === 'AES-GCM' };
+  } catch (e) { return null; }
+}
+async function makeSafetyCopy(reason) {
+  const payload = { app: 'statement-of-accounts', v: 2, scope: 'safety', at: Date.now(), reason: reason || 'before import' };
+  try {
+    if (S.vaultMode && vaultKey) {
+      const enc = await encryptState(vaultKey, registerState());
+      Object.assign(payload, { enc: 'AES-GCM', iter: PBKDF2_ITER, salt: vaultSalt, iv: enc.iv, data: enc.data });
+    } else payload.state = registerState();
+    if (!rawSet(K.safety, JSON.stringify(payload))) return false;
+    S.safety = safetyInfo();
+    return true;
+  } catch (e) { return false; }
+}
+async function restoreSafetyCopy() {
+  let data;
+  try { data = JSON.parse(rawGet(K.safety) || 'null'); }
+  catch (e) { data = null; }
+  if (!data) { toast('There is no safety copy.'); return; }
+  let state;
+  try {
+    if (data.enc === 'AES-GCM') {
+      if (!vaultKey) throw new Error('locked');
+      state = (await decryptState(data, '', vaultKey)).state;
+    } else state = data.state;
+  } catch (e) {
+    toast('The safety copy could not be opened.');
+    return;
+  }
+  if (!state) { toast('The safety copy is empty.'); return; }
+  applyState(state);
+  if (S.auth) S.auth.name = S.settings.name;
+  const entries = registerEntries();
+  if (S.auth) entries.unshift([K.auth, S.auth]);
+  const saved = await writeTransaction(entries);
+  S.registerUnsaved = !saved;
+  if (saved) clearStorageNotice();
+  renderAll();
+  renderSettings();
+  armIdle();
+  toast(saved ? 'Safety copy restored.' : 'Safety copy restored for this tab, but not saved.');
+}
+
+function registerByteSize() {
+  let bytes = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || key.indexOf('ghat.v1.') !== 0) continue;
+      const value = localStorage.getItem(key) || '';
+      bytes += (key.length + value.length) * 2;
+    }
+  } catch (e) {}
+  return bytes;
+}
+function downloadJSON(data, name) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+async function downloadFullBackup(reason) {
+  const register = registerSnapshot();
+  const data = Object.assign({
+    app: 'statement-of-accounts', v: 2, scope: 'full', exportedAt: new Date().toISOString(),
+    reason: reason || 'manual', holder: register.settings.name || S.settings.name
+  }, register);
+  downloadJSON(data, 'statement-of-accounts-full-' + dayKey(Date.now()) + '.json');
+  if (reason !== 'before-reset') {
+    S.settings.lastExportAt = Date.now();
+    S.settings.lastBackupAt = Date.now();
+    await writeTransaction([[K.settings, S.settings]]);
+  }
+  renderStorageInfo();
+  toast('Full backup written, including saved profiles.');
+}
+
+async function encryptedBackup() {
+  const status = $('#lastBackup');
+  const pass = $('#backupPass') ? $('#backupPass').value : '';
+  if (pass.length < 8) { toast('The backup passphrase needs at least eight characters.'); return; }
+  const btn = $('#encryptedBackupBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Encrypting\u2026'; }
+  try {
+    const register = registerSnapshot();
+    const payload = Object.assign({
+      app: 'statement-of-accounts', v: 2, scope: 'full', exportedAt: new Date().toISOString(),
+      holder: register.settings.name || S.settings.name
+    }, register);
+    const salt = randomB64(16);
+    const key = await deriveAesKey(pass, salt);
+    const enc = await encryptState(key, payload);
+    const env = {
+      app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
+      salt, iv: enc.iv, data: enc.data, at: Date.now()
+    };
+    downloadJSON(env, 'statement-of-accounts-locked-' + dayKey(Date.now()) + '.json');
+    S.settings.lastExportAt = Date.now();
+    S.settings.lastBackupAt = Date.now();
+    await writeTransaction([[K.settings, S.settings]]);
+    renderStorageInfo();
+    toast('Encrypted backup written.');
+  } catch (e) {
+    toast('The encrypted backup could not be written in this browser.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Encrypted backup'; }
+  }
+}
+
+function printDocument(kind) {
+  const cls = kind === 'sheet' ? 'print-sheet' : 'print-all';
+  document.body.classList.remove('print-sheet', 'print-all');
+  document.body.classList.add(cls);
+  const done = () => {
+    document.body.classList.remove('print-sheet', 'print-all');
+    window.removeEventListener('afterprint', done);
+  };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => { window.print(); setTimeout(done, 30000); }, 60);
+}
+
+async function requestPersistence() {
+  const btn = $('#persistBtn');
+  if (!navigator.storage || !navigator.storage.persist) {
+    toast('This browser does not offer persistent storage.');
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'Asking\u2026'; }
+  try {
+    const granted = await navigator.storage.persist();
+    renderStorageInfo();
+    toast(granted ? 'The browser agreed to keep this register.' : 'The browser declined; it may still evict the register under pressure.');
+  } catch (e) {
+    toast('The browser could not answer the request.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Ask the browser to keep this register'; }
+  }
 }
 
 /* ============================================================
@@ -2272,21 +2814,38 @@ function expireUndo(id) {
     if (next) next.focus();
   }
 }
-function setNotice(msg, kind) {
+function setNotice(msg, kind, actionLabel) {
   const el = $('#notice');
+  const action = $('#noticeAction');
   if (!msg) {
     if (el.dataset.kind === 'storage') S.storageFailed = false;
     el.hidden = true; el.removeAttribute('data-kind'); $('#noticeText').textContent = '';
+    if (action) action.hidden = true;
+    const close = $('#noticeClose');
+    if (close) close.hidden = false;
     return;
   }
   $('#noticeText').innerHTML = msg;
   if (kind) el.dataset.kind = kind; else el.removeAttribute('data-kind');
   el.hidden = false;
+  if (action) {
+    action.textContent = actionLabel || 'Reload';
+    action.hidden = !actionLabel;
+  }
+  const close = $('#noticeClose');
+  if (close) close.hidden = kind === 'conflict';
+}
+function markConflict() {
+  S.conflict = true;
+  if ($('#app') && !$('#app').hidden) {
+    setNotice('<b>This register changed in another tab.</b> Reload before saving so the newer copy is not overwritten.', 'conflict', 'Reload');
+  }
 }
 /* Storage can fill up or be blocked mid-session. Every register write goes
    through notePersist so the interface never claims a save that failed. */
 function notePersist(ok) {
   if (ok) return true;
+  if (S.conflict) { markConflict(); return false; }
   if (!S.storageFailed) {
     S.storageFailed = true;
     if ($('#app') && !$('#app').hidden) setNotice('<b>This browser refused to save changes.</b> Storage may be full or blocked. Export a copy before closing this tab.', 'storage');
@@ -2362,8 +2921,10 @@ function boot() {
 
   S.auth = read(K.auth);
   if (!S.auth) showGate('setup');
-  else if (sessionValid()) openRegister();
-  else showGate('unlock');
+  else if (vaultExists()) showGate('unlock');
+  else if (sessionValid()) {
+    openRegister().catch(() => { showGate('unlock'); gateError('The register could not be opened. Unlock it again.'); });
+  } else showGate('unlock');
 }
 
 /* ============================================================
@@ -2418,7 +2979,7 @@ function readRate(res) {
 }
 
 async function ghGet(path, etag) {
-  const headers = { Accept: 'application/vnd.github+json' };
+  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   if (S.dsToken) headers.Authorization = 'Bearer ' + S.dsToken;
   if (etag) headers['If-None-Match'] = etag;
   const ctrl = new AbortController();
@@ -2541,6 +3102,20 @@ function normalizeCache(raw) {
   });
   return out;
 }
+function snapLimit() {
+  const n = Number(S.settings && S.settings.snapDays);
+  return [90, 180, 365, 730].indexOf(n) >= 0 ? n : 180;
+}
+function activityLimit() {
+  const n = Number(S.settings && S.settings.activityLimit);
+  return [200, 400, 800, 1200].indexOf(n) >= 0 ? n : 400;
+}
+function trimRetention() {
+  const sl = snapLimit();
+  Object.keys(S.snaps).forEach(login => { S.snaps[login] = (S.snaps[login] || []).slice(-sl); });
+  const al = activityLimit();
+  if (S.activity.length > al) S.activity.length = al;
+}
 function normalizeSnaps(raw) {
   const out = {};
   Object.keys(isRecord(raw) ? raw : {}).forEach(login => {
@@ -2548,7 +3123,7 @@ function normalizeSnaps(raw) {
     const points = raw[login].filter(isRecord).map(p => ({
       t: finiteNumber(p.t, 0), stars: finiteNumber(p.stars, 0),
       followers: finiteNumber(p.followers, 0), repos: finiteNumber(p.repos, 0)
-    })).filter(p => p.t > 0).sort((a, b) => a.t - b.t).slice(-180);
+    })).filter(p => p.t > 0).sort((a, b) => a.t - b.t).slice(-730);
     if (points.length) out[login] = points;
   });
   return out;
@@ -2563,7 +3138,7 @@ function normalizeActivity(list) {
       action: cleanText(e.action, 120), target: cleanText(e.target, 200),
       note: cleanText(e.note, 140), url: cleanText(e.url, 500)
     };
-  }).filter(e => e && e.at > 0 && validHandle(e.login)).sort((a, b) => b.at - a.at).slice(0, 400);
+  }).filter(e => e && e.at > 0 && validHandle(e.login)).sort((a, b) => b.at - a.at).slice(0, 1200);
 }
 function sumStars(repos) {
   if (!repos || !repos.length) return 0;
@@ -2599,17 +3174,48 @@ function addSnapshot(login, c) {
   const last = arr[arr.length - 1];
   if (last && dayKey(last.t) === dayKey(point.t)) arr[arr.length - 1] = point;
   else arr.push(point);
-  S.snaps[login] = arr.slice(-180);
+  S.snaps[login] = arr.slice(-snapLimit());
 }
 
 /* ============================================================
    SYNC
    ============================================================ */
+function repoPageCount(acct) {
+  const c = S.cache[acct.login];
+  if (!c || S.settings.repoScope !== 'all') return 1;
+  const total = c.user && c.user.public_repos ? c.user.public_repos : 0;
+  return Math.min(100, Math.max(1, Math.ceil(total / 100)));
+}
+function syncCost(acct) {
+  let n = 1 + repoPageCount(acct);
+  if (S.settings.syncMode !== 'quick') n++;
+  return n;
+}
+function migrateAccountLogin(acct, newLogin) {
+  const old = acct.login;
+  if (old === newLogin) return false;
+  if (S.accounts.some(a => a !== acct && a.login.toLowerCase() === newLogin.toLowerCase())) {
+    throw new GhError('rename', 'GitHub now reports @' + old + ' as @' + newLogin + ', which is already on the register.');
+  }
+  acct.login = newLogin;
+  acct.id = newLogin;
+  if (S.cache[old] && S.cache[old] !== S.cache[newLogin]) {
+    S.cache[newLogin] = S.cache[old];
+    delete S.cache[old];
+  }
+  if (S.snaps[old]) { S.snaps[newLogin] = S.snaps[old]; delete S.snaps[old]; }
+  S.activity.forEach(e => { if (e.login === old) e.login = newLogin; });
+  if (S.feedAccount === old) S.feedAccount = newLogin;
+  if (S.sheet === old) S.sheet = newLogin;
+  return true;
+}
+
 async function syncOne(acct, opts) {
   opts = opts || {};
   if (!acct || acct.status === 'busy') return false;
   if (!S.accounts.some(a => a === acct)) return false;
-  const login = acct.login;
+  let login = acct.login;
+  const oldLogin = login;
   const c = S.cache[login] || { etags: {} };
   c.etags = c.etags || {};
   const prev = c.user ? { stars: sumStars(c.repos), followers: c.user.followers || 0, repos: c.user.public_repos || 0 } : null;
@@ -2620,11 +3226,10 @@ async function syncOne(acct, opts) {
   refreshRow(login);
   renderSyncNote();
   renderFirstRun();
-  const enc = encodeURIComponent(login);
 
   try {
     if (!opts.skipUser || !c.user) {
-      const u = await ghGet('/users/' + enc, c.etags.user);
+      const u = await ghGet('/users/' + encodeURIComponent(login), c.etags.user);
       if (u.notModified) {
         if (!c.user) throw new GhError('notfound', 'That account could not be found.');
       } else {
@@ -2633,17 +3238,50 @@ async function syncOne(acct, opts) {
       }
     }
 
-    const r = await ghGet('/users/' + enc + '/repos?per_page=100&sort=updated', c.etags.repos);
-    if (!r.notModified) {
-      c.repos = (r.data || []).map(trimRepo);
-      if (r.etag) c.etags.repos = r.etag;
+    if (c.user && c.user.login && c.user.login !== login) {
+      if (migrateAccountLogin(acct, c.user.login)) {
+        login = acct.login;
+        c.etags.repos = '';
+        c.etags.events = '';
+        S.sync.renamed++;
+        refreshRow(login);
+      }
+    }
+    const enc = encodeURIComponent(login);
+
+    if (S.settings.repoScope === 'all') {
+      const all = [];
+      const total = (c.user && c.user.public_repos) || 0;
+      const maxPages = Math.min(100, Math.max(1, Math.ceil(total / 100)));
+      let page = 1, more = true;
+      while (more && page <= maxPages) {
+        const r = await ghGet('/users/' + enc + '/repos?per_page=100&sort=updated&page=' + page);
+        const rows = (r.data || []).map(trimRepo);
+        all.push.apply(all, rows);
+        more = rows.length === 100;
+        page++;
+      }
+      c.repos = all;
+      c.repoPages = page - 1;
+      c.reposComplete = all.length >= total;
+      c.etags.repos = '';
+    } else {
+      const r = await ghGet('/users/' + enc + '/repos?per_page=100&sort=updated', c.etags.repos);
+      if (!r.notModified) {
+        c.repos = (r.data || []).map(trimRepo);
+        if (r.etag) c.etags.repos = r.etag;
+      }
+      c.repoPages = 1;
+      c.reposComplete = (c.repos || []).length >= ((c.user && c.user.public_repos) || 0);
     }
 
-    const ev = await ghGet('/users/' + enc + '/events/public?per_page=30', c.etags.events);
     let newEvents = null;
-    if (!ev.notModified) {
-      if (ev.etag) c.etags.events = ev.etag;
-      newEvents = ev.data || [];
+    if (!(opts.skipEvents || S.settings.syncMode === 'quick')) {
+      const ev = await ghGet('/users/' + enc + '/events/public?per_page=30', c.etags.events);
+      if (!ev.notModified) {
+        if (ev.etag) c.etags.events = ev.etag;
+        newEvents = ev.data || [];
+      }
     }
 
     /* The account may have been removed while the requests were in flight.
@@ -2659,13 +3297,14 @@ async function syncOne(acct, opts) {
     acct.errorShort = '';
     if (opts.stamp) acct.postedAt = Date.now();
     addSnapshot(login, c);
-    if (persistAll()) clearStorageNotice();
+    if (await persistAll()) clearStorageNotice();
     renderTotals();
     renderLedger();
     renderSyncNote();
     renderFirstRun();
     if (S.view === 'statement') renderCharts();
     if (S.sheet === login) renderSheet(login, true);
+    if (login !== oldLogin) toast('@' + oldLogin + ' is now @' + login + '; the handle was updated.');
     return true;
   } catch (err) {
     if (!S.accounts.some(a => a === acct)) return false;
@@ -2673,7 +3312,7 @@ async function syncOne(acct, opts) {
     acct.error = err.message || 'The account could not be read.';
     acct.errorShort = errorShort(err);
     if (S.cache[login]) S.cache[login].prev = prev;
-    if (persistAccounts()) clearStorageNotice();
+    if (await persistAll()) clearStorageNotice();
     refreshRow(login);
     renderSyncNote();
     renderFirstRun();
@@ -2681,7 +3320,8 @@ async function syncOne(acct, opts) {
   }
 }
 
-async function syncAll() {
+async function syncAll(opts) {
+  opts = opts || {};
   if (S.sync.running) return;
   if (!S.accounts.length) { revealAdd(); return; }
   if (!navigator.onLine) {
@@ -2690,9 +3330,36 @@ async function syncAll() {
     renderSyncNote();
     return;
   }
-  if ($('#notice').dataset.kind !== 'storage') setNotice('');
-  const queue = S.accounts.slice();
-  S.sync = { running: true, aborted: false, done: 0, total: queue.length, ok: 0, fail: 0 };
+  if (['storage', 'conflict'].indexOf($('#notice').dataset.kind) < 0) setNotice('');
+  let queue = opts.onlyFailed ? S.accounts.filter(a => a.status === 'err') : S.accounts.slice();
+  if (!queue.length) { toast(opts.onlyFailed ? 'No failed accounts to retry.' : 'There are no accounts to read.'); return; }
+  let skipped = 0;
+  const fresh = opts.onlyFailed ? 0 : Number(S.settings.freshMinutes) || 0;
+  if (fresh) {
+    queue = queue.filter(a => {
+      const c = S.cache[a.login];
+      if (c && c.fetchedAt && Date.now() - c.fetchedAt < fresh * 60000) { skipped++; return false; }
+      return true;
+    });
+  }
+  if (!queue.length) {
+    toast('All accounts were read in the last ' + fresh + ' minutes; nothing was fetched.');
+    renderSyncNote();
+    return;
+  }
+  if (S.meta.reset && S.meta.reset <= Date.now()) { S.meta.remaining = S.meta.limit; S.meta.reset = 0; renderMeter(); }
+  const estimate = queue.reduce((n, a) => n + syncCost(a), 0);
+  const remaining = Math.max(0, Number(S.meta.remaining) || 0);
+  if (!remaining && S.meta.reset > Date.now()) {
+    setNotice('<b>GitHub\u2019s hourly quota is spent.</b> ' + rateLabel(S.meta.reset) + ' The figures on file remain readable.');
+    renderSyncNote();
+    return;
+  }
+  if (estimate > remaining) {
+    const go = window.confirm('This sync may use up to ' + estimate + ' GitHub calls, but only ' + remaining + ' remain this hour. Continue?');
+    if (!go) { renderSyncNote(); return; }
+  }
+  S.sync = { running: true, aborted: false, done: 0, total: queue.length, ok: 0, fail: 0, skipped, renamed: 0 };
   setSyncBusy(true);
   renderSyncNote();
   announce('Reading ' + queue.length + ' account' + (queue.length === 1 ? '' : 's') + ' from GitHub.');
@@ -2728,10 +3395,10 @@ async function syncAll() {
   } else if (S.sync.fail) {
     setNotice('<b>' + S.sync.fail + ' of ' + S.sync.total + '</b> could not be read. The reason sits on each row; the other accounts are unaffected.');
   } else {
-    if ($('#notice').dataset.kind !== 'storage') setNotice('');
-    if (S.sync.ok) toast('Register synced \u00b7 ' + S.sync.ok + ' account' + (S.sync.ok === 1 ? '' : 's'));
+    if (['storage', 'conflict'].indexOf($('#notice').dataset.kind) < 0) setNotice('');
+    if (S.sync.ok) toast('Register synced \u00b7 ' + S.sync.ok + ' account' + (S.sync.ok === 1 ? '' : 's') + (S.sync.renamed ? ' \u00b7 ' + S.sync.renamed + ' handle updated' : ''));
   }
-  announce('Sync finished. ' + S.sync.ok + ' read, ' + S.sync.fail + ' failed.');
+  announce('Sync finished. ' + S.sync.ok + ' read, ' + S.sync.fail + ' failed' + (S.sync.skipped ? ', ' + S.sync.skipped + ' fresh and skipped.' : '.'));
 }
 
 function setSyncBusy(busy) {
@@ -2841,8 +3508,7 @@ function mergeActivity(login, events) {
   }
   if (added) {
     S.activity.sort((a, b) => b.at - a.at);
-    if (S.activity.length > 400) S.activity.length = 400;
-    write(K.activity, S.activity);
+    if (S.activity.length > activityLimit()) S.activity.length = activityLimit();
   }
   return added;
 }
@@ -2995,7 +3661,7 @@ async function addAccount(e) {
     const prevCache = S.cache[login];
     S.accounts.push(acct);
     S.cache[login] = { user: trimUser(v.user), etags: v.etag ? { user: v.etag } : {}, fetchedAt: 0 };
-    const saved = notePersist(writeTransaction([[K.accounts, S.accounts], [K.cache, S.cache]]));
+    const saved = notePersist(await writeTransaction([[K.accounts, S.accounts], [K.cache, S.cache]]));
     if (!saved) {
       S.accounts = prevAccounts;
       if (prevCache === undefined) delete S.cache[login]; else S.cache[login] = prevCache;
@@ -3036,7 +3702,7 @@ async function addAccount(e) {
   }
 }
 
-function addUnverified() {
+async function addUnverified() {
   const handle = cleanHandle(S.unverifiedHandle || $('#newHandle').value);
   if (!validHandle(handle)) { showNewError('That is not a valid GitHub handle.'); return; }
   if (S.accounts.some(a => a.login.toLowerCase() === handle.toLowerCase())) {
@@ -3047,7 +3713,7 @@ function addUnverified() {
   const note = $('#newNote').value.trim().slice(0, 80);
   const acct = { id: handle, login: handle, label, note, addedAt: Date.now(), lastSync: 0, status: 'idle', error: '' };
   S.accounts.push(acct);
-      if (!persistAccounts()) {
+    if (!await persistAccounts()) {
       S.accounts.pop();
       showNewError('The account could not be saved. Storage may be full; export the register, then free some space.');
       return;
@@ -3232,6 +3898,7 @@ function renderAll() {
   renderFirstRun();
   renderFeed();
   renderSyncNote();
+  renderScopeLabels();
   paintStaticSeals();
   if (S.view === 'statement') renderCharts();
 }
@@ -3296,8 +3963,11 @@ function renderMeta() {
 function renderSyncNote() {
   const el = $('#syncNote');
   if (!el) return;
+  const retry = $('#retryFailedBtn');
+  const failed = S.accounts.filter(a => a.status === 'err').length;
+  if (retry) retry.hidden = !failed || S.sync.running;
   if (S.sync.running) {
-    el.innerHTML = '<b>Syncing</b>' + S.sync.done + ' of ' + S.sync.total + ' read';
+    el.innerHTML = '<b>Syncing</b>' + S.sync.done + ' of ' + S.sync.total + ' read' + (S.sync.skipped ? ' \u00b7 ' + S.sync.skipped + ' skipped' : '');
     return;
   }
   if (!navigator.onLine) {
@@ -3305,13 +3975,27 @@ function renderSyncNote() {
     return;
   }
   const read = S.accounts.filter(a => S.cache[a.login] && S.cache[a.login].fetchedAt);
-  const failed = S.accounts.filter(a => a.status === 'err').length;
   if (!read.length) {
-    el.innerHTML = '<b>Not synced</b>' + (S.accounts.length ? S.accounts.length + ' account' + (S.accounts.length === 1 ? '' : 's') + ' on file' : 'No readings yet');
+    const cost = S.accounts.reduce((n, a) => n + syncCost(a), 0);
+    el.innerHTML = '<b>Not synced</b>' + (S.accounts.length ? S.accounts.length + ' account' + (S.accounts.length === 1 ? '' : 's') + ' \u00b7 up to ' + cost + ' calls' : 'No readings yet');
     return;
   }
   const latest = Math.max.apply(null, read.map(a => S.cache[a.login].fetchedAt));
-  el.innerHTML = '<b>Synced ' + rel(latest) + '</b>' + read.length + ' of ' + S.accounts.length + ' read' + (failed ? ' \u00b7 ' + failed + ' failed' : '');
+  el.innerHTML = '<b>Synced ' + rel(latest) + '</b>' + read.length + ' of ' + S.accounts.length + ' read' + (failed ? ' \u00b7 ' + failed + ' failed' : '') + (S.sync.skipped ? ' \u00b7 ' + S.sync.skipped + ' fresh skipped' : '');
+}
+
+function allReposMode() { return S.settings.repoScope === 'all'; }
+function starsLabel(short) {
+  if (allReposMode()) return short ? 'Stars \u00b7 all' : 'Stars \u00b7 all repos';
+  return short ? 'Stars \u00b7 100' : 'Stars \u00b7 latest 100 repos';
+}
+function renderScopeLabels() {
+  const all = allReposMode();
+  const band = $('#bandStarsLabel'), ledger = $('#ledgerStarsLabel'), note = $('#langsNote'), btn = $('#ledgerStarsBtn');
+  if (band) band.textContent = starsLabel(false);
+  if (ledger) ledger.textContent = starsLabel(true);
+  if (btn) btn.title = all ? 'Summed across every public repository read for each account' : 'Summed across the most recently updated public repositories per account';
+  if (note) note.textContent = all ? 'Primary language of every public repository read, as GitHub reports it.' : 'Primary language of up to 100 most recently updated public repositories per account, as GitHub reports it.';
 }
 
 function renderRoleChips() {
@@ -3486,7 +4170,7 @@ function rowHTML(a) {
         (name ? '<span class="lrow__name">' + esc(name) + '</span>' : '') + '</span>' +
       '</div>' +
     '</div>' +
-    num('stars', 'Stars · 100', 'c-stars') +
+    num('stars', starsLabel(true), 'c-stars') +
     num('followers', 'Followers', 'c-foll') +
     num('repos', 'Repos', 'c-repos') +
     '<div class="lrow__tally c-tally" role="cell"><span class="sr">' + s.events + ' entries in the last 30 days</span>' + tallySVG(a.login) + '</div>' +
@@ -3674,7 +4358,7 @@ function renderLangs() {
     bar += '<i style="width:' + pct.toFixed(2) + '%;background:' + color + '" title="' + esc(row[0]) + '"></i>';
     rows += '<div class="lang"><i style="background:' + color + '"></i><span>' + esc(row[0]) + '</span><em>' + Math.round(pct) + '%</em><b>' + row[1] + '</b></div>';
   });
-  host.innerHTML = '<div class="langbar">' + bar + '</div>' + rows + '<p class="art__fine">' + total + ' repositories with a primary language, from up to 100 per account.</p>';
+  host.innerHTML = '<div class="langbar">' + bar + '</div>' + rows + '<p class="art__fine">' + total + ' repositories with a primary language, from ' + (allReposMode() ? 'every public repository read' : 'up to 100 per account') + '.</p>';
 }
 
 /* ============================================================
@@ -3731,6 +4415,54 @@ function safeUrl(raw) {
 /* ============================================================
    RENDER — settings
    ============================================================ */
+function renderStorageInfo() {
+  const usage = $('#storageUsage'), bar = $('#storageBar'), persist = $('#storagePersist');
+  const bytes = registerByteSize();
+  if (usage) usage.textContent = bytes ? formatBytes(bytes) + ' stored in this browser' : 'The register is empty';
+  if (bar) bar.style.width = '0%';
+  if (persist) persist.textContent = 'Checking persistence\u2026';
+  if (navigator.storage && navigator.storage.persisted) {
+    navigator.storage.persisted().then(kept => {
+      if (persist) persist.textContent = (kept ? 'Kept by the browser' : 'The browser may evict this register') + (S.vaultMode ? ' \u00b7 encrypted' : ' \u00b7 not encrypted');
+    }).catch(() => { if (persist) persist.textContent = S.vaultMode ? 'Encrypted at rest' : 'Not encrypted at rest'; });
+  } else if (persist) persist.textContent = S.vaultMode ? 'Encrypted at rest' : 'Not encrypted at rest';
+  if (navigator.storage && navigator.storage.estimate) {
+    navigator.storage.estimate().then(est => {
+      if (bar && est && est.quota) bar.style.width = Math.min(100, Math.max(1, (bytes / est.quota) * 100)).toFixed(2) + '%';
+      if (usage && est && est.quota) usage.textContent = formatBytes(bytes) + ' of ' + formatBytes(est.quota) + ' available';
+    }).catch(() => {});
+  }
+  const last = $('#lastBackup');
+  if (last) {
+    const parts = [];
+    if (S.settings.lastBackupAt) parts.push('Last full backup ' + rel(S.settings.lastBackupAt));
+    if (S.settings.lastExportAt) parts.push('last export ' + rel(S.settings.lastExportAt));
+    last.textContent = parts.length ? parts.join(' \u00b7 ') : 'No backup has been written from this browser yet.';
+  }
+  const line = $('#safetyLine'), text = $('#safetyText');
+  if (line) line.hidden = !S.safety;
+  if (text && S.safety) text.textContent = 'Safety copy from ' + longDate(new Date(S.safety.at)) + (S.safety.reason ? ' (' + S.safety.reason + ')' : '') + (S.safety.encrypted ? ', encrypted.' : ', unencrypted.');
+  renderVaultState();
+  renderScopeLabels();
+}
+
+function formatBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+
+function renderVaultState() {
+  const state = $('#vaultState'), on = $('#vaultEnable'), off = $('#vaultDisable'), pass = $('#vaultPass');
+  if (state) state.textContent = S.vaultMode
+    ? 'Encrypted at rest with AES-GCM. The passphrase is required after every reload; remembering the session is disabled.'
+    : 'Not encrypted at rest. Anyone with access to this browser profile can read the stored register.';
+  if (on) on.hidden = !!S.vaultMode;
+  if (off) off.hidden = !S.vaultMode;
+  if (pass) pass.value = '';
+}
+
 function renderSettings() {
   if (!$('#setName')) return;
   $$('input[name="setTheme"]').forEach(r => { r.checked = r.value === (S.settings.theme || 'dusk'); });
@@ -3741,12 +4473,20 @@ function renderSettings() {
   $('#profileSaved').textContent = '';
   $('#savedProfileStatus').textContent = '';
   $('#savedProfileNote').textContent = '';
+  if ($('#setSyncMode')) $('#setSyncMode').value = S.settings.syncMode;
+  if ($('#setRepoScope')) $('#setRepoScope').value = S.settings.repoScope;
+  if ($('#setFresh')) $('#setFresh').value = String(S.settings.freshMinutes);
+  if ($('#setSnapDays')) $('#setSnapDays').value = String(S.settings.snapDays);
+  if ($('#setActivityLimit')) $('#setActivityLimit').value = String(S.settings.activityLimit);
+  if ($('#readingSaved')) $('#readingSaved').textContent = '';
+  if ($('#vaultSaved')) $('#vaultSaved').textContent = '';
   $('#dsToken').value = '';
   $('#tokenState').innerHTML = S.dsToken
     ? 'A token is held <b>in memory for this tab</b>. The next request will report the higher limit.'
     : 'No token. GitHub\'s anonymous limit is <b>60 calls an hour per IP</b>, shared by this app\'s sync and verification calls.';
   $('#footRate').textContent = fmt(Number(S.meta.limit) || 60);
   renderProfiles();
+  renderStorageInfo();
 }
 
 /* ============================================================
@@ -3759,6 +4499,7 @@ function openSheet(login) {
   S.lastFocus = document.activeElement;
   $('#sheet').hidden = false;
   $('#scrim').hidden = false;
+  document.body.classList.add('sheet-open');
   document.documentElement.style.overflow = 'hidden';
   renderSheet(login);
   setTimeout(() => { const b = $('#sheetClose'); if (b) b.focus(); }, 40);
@@ -3769,6 +4510,7 @@ function closeSheet(silent) {
   S.confirmRemove = null;
   $('#sheet').hidden = true;
   $('#scrim').hidden = true;
+  document.body.classList.remove('sheet-open');
   document.documentElement.style.overflow = '';
   if (!silent && S.lastFocus && S.lastFocus.focus) { try { S.lastFocus.focus(); } catch (e) {} }
   S.lastFocus = null;
@@ -3798,7 +4540,7 @@ function sheetHTML(a) {
       (u.avatar_url ? '<img class="ava" src="' + esc(u.avatar_url) + '" alt="" referrerpolicy="no-referrer">' : '') +
     '</div>' +
     '<div class="sheet__inner">' +
-      '<dl class="facts">' + fact('Stars · 100 repos', has ? s.stars : null) + fact('Followers', has ? s.followers : null) + fact('Repos', has ? s.repos : null) + fact('Following', has ? u.following : null) + '</dl>' +
+      '<dl class="facts">' + fact(starsLabel(false), has ? s.stars : null) + fact('Followers', has ? s.followers : null) + fact('Repos', has ? s.repos : null) + fact('Following', has ? u.following : null) + '</dl>' +
       (u.bio ? '<p class="bio">' + esc(u.bio) + '</p>' : '') +
       '<h3>Profile <span class="n">' + (joined ? 'Joined ' + esc(joined) : 'Not read') + '</span></h3>' +
       ((u.company || u.location || u.blog) ?
@@ -3828,6 +4570,7 @@ function sheetActionsHTML(a) {
   }
   return '<div class="sheet__actions"><a class="btn btn--second btn--sm" href="' + esc(safeUrl(u.html_url || 'https://github.com/' + a.login)) + '" target="_blank" rel="noopener noreferrer">GitHub ' + ICON.ext + '</a>' +
     '<button class="btn btn--second btn--sm" type="button" data-act="sheet-sync" data-login="' + esc(a.login) + '">' + ICON.refresh + ' Sync now</button>' +
+    '<button class="btn btn--ghost btn--sm" type="button" data-act="print-sheet" data-login="' + esc(a.login) + '">Print</button>' +
     '<span class="spacer"></span>' +
     '<button class="btn btn--danger btn--sm" type="button" data-act="remove" data-login="' + esc(a.login) + '">Remove</button></div>';
 }
@@ -3889,7 +4632,7 @@ async function loadOrgs(login) {
     const r = await ghGet('/users/' + encodeURIComponent(login) + '/orgs?per_page=20');
     if (S.cache[login] !== c || !S.accounts.some(a => a.login === login)) return;
     c.orgs = (Array.isArray(r.data) ? r.data : []).map(o => ({ login: o.login, avatar_url: o.avatar_url })).slice(0, 12);
-    notePersist(write(K.cache, S.cache));
+    await persistCache();
     if (S.sheet === login && $('#orgsBlock')) $('#orgsBlock').innerHTML = orgsHTML(c.orgs);
   } catch (e) {
     if (S.sheet === login && $('#orgsBlock')) $('#orgsBlock').innerHTML = '<span class="fine">Could not be read' + (e.code === 'rate' ? ' \u2014 quota spent' : '') + '.</span>';
@@ -3901,10 +4644,18 @@ async function loadOrgs(login) {
    ============================================================ */
 async function syncSingle(acct) {
   if (S.sync.running || !acct || acct.status === 'busy') return;
+  if (S.meta.reset && S.meta.reset <= Date.now()) { S.meta.remaining = S.meta.limit; S.meta.reset = 0; renderMeter(); }
+  const remaining = Math.max(0, Number(S.meta.remaining) || 0);
+  if (!remaining && S.meta.reset > Date.now()) {
+    setNotice('<b>GitHub\u2019s hourly quota is spent.</b> ' + rateLabel(S.meta.reset) + ' The stored reading is unchanged.');
+    return;
+  }
+  const cost = syncCost(acct);
+  if (cost > remaining && !window.confirm('Reading @' + acct.login + ' may use up to ' + cost + ' GitHub calls, but only ' + remaining + ' remain this hour. Continue?')) return;
   try {
     if (!await syncOne(acct, { stamp: true })) return;
     toast('@' + acct.login + ' read.');
-    if ($('#notice').dataset.kind !== 'storage') setNotice('');
+    if (['storage', 'conflict'].indexOf($('#notice').dataset.kind) < 0) setNotice('');
   } catch (err) {
     if (err.code === 'rate') setNotice('<b>The hourly GitHub quota is spent.</b> ' + rateLabel(err.reset || S.meta.reset));
     else if (err.code === 'offline') setNotice('<b>Offline.</b> The stored reading for @' + esc(acct.login) + ' is unchanged.');
@@ -3915,7 +4666,7 @@ async function syncSingle(acct) {
   }
 }
 
-function removeAccount(login) {
+async function removeAccount(login) {
   const index = S.accounts.findIndex(a => a.login === login);
   if (index < 0) return;
   const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
@@ -3936,7 +4687,7 @@ function removeAccount(login) {
   if (S.orgTried) delete S.orgTried[login];
   S.activity = S.activity.filter(e => e.login !== login);
   if (S.feedAccount === login) S.feedAccount = 'all';
-  if (persistAll()) clearStorageNotice();
+  if (await persistAll()) clearStorageNotice();
   closeSheet();
   renderAll();
   S.undoPending.push(undo);
@@ -3946,7 +4697,7 @@ function removeAccount(login) {
   undo.timer = setTimeout(() => expireUndo(undo.id), 10000);
   announce(login + ' removed from the register. Undo is available for ten seconds.');
 }
-function undoRemove(id) {
+async function undoRemove(id) {
   const i = S.undoPending.findIndex(undo => undo.id === id);
   if (i < 0) return;
   const undo = S.undoPending[i];
@@ -3983,9 +4734,9 @@ function undoRemove(id) {
   const seen = new Set(S.activity.map(e => e.id));
   (undo.activity || []).forEach(e => { if (!seen.has(e.id)) { seen.add(e.id); S.activity.push(e); } });
   S.activity.sort((x, y) => y.at - x.at);
-  if (S.activity.length > 400) S.activity.length = 400;
+  if (S.activity.length > activityLimit()) S.activity.length = activityLimit();
   if (undo.feedAccount) S.feedAccount = undo.feedAccount;
-  if (persistAll()) clearStorageNotice();
+  if (await persistAll()) clearStorageNotice();
   renderAll();
   const restored = Array.from(document.querySelectorAll('#ledgerRows .lrow__handle')).find(b => b.dataset.login === a.login);
   if (restored) restored.focus();
@@ -4012,27 +4763,27 @@ function persistedRegister() {
 }
 
 function registerSnapshot() {
-  if (S.registerUnsaved) {
-    return { accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, settings: S.settings };
+  /* An encrypted register cannot be read back synchronously from disk; S is
+     the decrypted source of truth while the vault is open. */
+  if (S.vaultMode || S.registerUnsaved) {
+    return { accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, settings: S.settings, profiles: S.profiles };
   }
-  return persistedRegister();
+  const stored = persistedRegister();
+  stored.profiles = S.profiles;
+  return stored;
 }
 
 function exportJSON() {
   const register = registerSnapshot();
+  const profiles = register.profiles;
+  delete register.profiles;
   const data = Object.assign({
-    app: 'statement-of-accounts', v: 1, exportedAt: new Date().toISOString(),
+    app: 'statement-of-accounts', v: 2, scope: 'register', exportedAt: new Date().toISOString(),
     holder: register.settings.name || S.settings.name
   }, register);
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'statement-of-accounts-' + dayKey(Date.now()) + '.json';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1200);
+  downloadJSON(data, 'statement-of-accounts-' + dayKey(Date.now()) + '.json');
+  S.settings.lastExportAt = Date.now();
+  writeTransaction([[K.settings, S.settings]]).then(renderStorageInfo);
   toast('Export written.');
 }
 
@@ -4043,45 +4794,41 @@ async function importJSON(file) {
     if (!file || typeof file.text !== 'function') throw new Error('That file could not be read.');
     if (file.size > 8 * 1024 * 1024) throw new Error('That file is too large to be a Statement of Accounts export.');
     const text = await file.text();
-    const data = JSON.parse(text);
+    let data = JSON.parse(text);
+    if (data && data.enc === 'AES-GCM') {
+      const pass = $('#backupPass') ? $('#backupPass').value : '';
+      if (!pass) throw new Error('That is an encrypted backup. Enter its passphrase above, then choose the file again.');
+      try { data = (await decryptState(data, pass)).state; }
+      catch (e) { throw new Error('The backup passphrase is wrong, or the file is damaged.'); }
+    }
     if (!data || data.app !== 'statement-of-accounts' || !Array.isArray(data.accounts)) {
       throw new Error('That file is not a Statement of Accounts export.');
     }
     const accounts = normalizeAccounts(data.accounts, true);
     if (!accounts.length) throw new Error('That export contains no valid GitHub accounts.');
     const n = accounts.length;
-    if (!window.confirm('Replace the current register with ' + n + ' account' + (n === 1 ? '' : 's') + ' from this file? The current data is not kept.')) return;
+    if (!window.confirm('Replace the current register with ' + n + ' account' + (n === 1 ? '' : 's') + ' from this file? A safety copy is kept in this browser.')) return;
     const allowed = new Set(accounts.map(a => a.login));
     const cache = normalizeCache(data.cache);
     const snaps = normalizeSnaps(data.snaps);
     const activity = normalizeActivity(data.activity).filter(e => allowed.has(e.login));
     Object.keys(cache).forEach(login => { if (!allowed.has(login)) delete cache[login]; });
     Object.keys(snaps).forEach(login => { if (!allowed.has(login)) delete snaps[login]; });
+    if (!await makeSafetyCopy('before import')) throw new Error('A safety copy could not be written, so the import was not attempted. Free some browser storage and try again.');
     clearUndo();
     closeSheet(true);
-    S.accounts = accounts;
-    S.cache = cache;
-    S.snaps = snaps;
-    S.activity = activity;
+    applyState({
+      settings: isRecord(data.settings) ? Object.assign({}, S.settings, data.settings) : S.settings,
+      accounts, cache, snaps, activity,
+      profiles: data.profiles !== undefined ? normalizeProfiles(data.profiles) : S.profiles
+    });
     S.orgTried = {};
     S.query = ''; S.role = 'all'; S.feedAccount = 'all'; S.feedType = 'all';
     if ($('#searchInput')) $('#searchInput').value = '';
-    if (isRecord(data.settings) && data.settings.name) {
-      const lock = Number(data.settings.autoLock);
-      S.settings = Object.assign(S.settings, {
-        name: String(data.settings.name).slice(0, 40),
-        autoLock: [5, 15, 30, 60, 0].indexOf(lock) >= 0 ? lock : 15,
-        lockOnHide: !!data.settings.lockOnHide,
-        theme: data.settings.theme === 'ios' ? 'ios' : data.settings.theme === 'paper' ? 'paper' : 'dusk',
-        plate: data.settings.theme === 'paper' ? 'paper' : 'dusk'
-      });
-    }
-    S.name = S.settings.name;
     if (S.auth) S.auth.name = S.settings.name;
-    applyTheme(S.settings.theme);
     const entries = registerEntries();
     if (S.auth) entries.unshift([K.auth, S.auth]);
-    const saved = notePersist(writeTransaction(entries));
+    const saved = notePersist(await writeTransaction(entries));
     S.registerUnsaved = !saved;
     renderAll();
     renderSettings();
@@ -4099,8 +4846,7 @@ async function importJSON(file) {
    SAVED PROFILES
    ============================================================ */
 function readProfiles() {
-  const list = read(K.profiles, []);
-  return Array.isArray(list) ? list.filter(p => p && p.id && typeof p.name === 'string') : [];
+  return normalizeProfiles(S.profiles);
 }
 
 function renderProfiles() {
@@ -4130,28 +4876,33 @@ function renderProfiles() {
   }).join('');
 }
 
-function saveRegisterProfile() {
+async function saveRegisterProfile() {
   const input = $('#savedProfileName');
   const note = $('#savedProfileNote');
   const status = $('#savedProfileStatus');
   if (!input || !note || !status) return;
   note.textContent = '';
   const clean = (input.value.trim() || S.settings.name || 'Untitled profile').slice(0, 40);
-  const profiles = readProfiles();
+  const previous = S.profiles;
+  const profiles = readProfiles().slice();
   const idx = profiles.findIndex(p => String(p.name).toLowerCase() === clean.toLowerCase());
   if (idx < 0 && profiles.length >= PROFILE_LIMIT) {
     note.textContent = PROFILE_LIMIT + ' saved profiles is the limit. Delete one first.';
     return;
   }
   if (idx >= 0 && !window.confirm('Replace the saved profile "' + clean + '" with the current register?')) return;
+  const snapshot = registerSnapshot();
+  delete snapshot.profiles;
   const profile = Object.assign({
     v: 1,
     id: idx >= 0 ? profiles[idx].id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
     name: clean,
     savedAt: Date.now()
-  }, registerSnapshot());
+  }, snapshot);
   if (idx >= 0) profiles[idx] = profile; else profiles.unshift(profile);
-  if (!write(K.profiles, profiles)) {
+  S.profiles = profiles;
+  if (!await persistProfiles()) {
+    S.profiles = previous;
     note.textContent = 'The browser refused to save the profile. Its storage may be full.';
     return;
   }
@@ -4162,10 +4913,15 @@ function saveRegisterProfile() {
   toast(idx >= 0 ? 'Profile replaced.' : 'Profile saved.');
 }
 
-function loadRegisterProfile(id) {
+async function loadRegisterProfile(id) {
   const profile = readProfiles().find(p => p.id === id);
   if (!profile) return;
-  if (!window.confirm('Replace the current register with the saved profile "' + profile.name + '"? The current register is not kept unless you save it first.')) return;
+  if (!window.confirm('Replace the current register with the saved profile "' + profile.name + '"? A safety copy is kept in this browser.')) return;
+  if (!await makeSafetyCopy('before loading a profile')) {
+    const status = $('#savedProfileStatus');
+    if (status) status.textContent = 'A safety copy could not be written, so the profile was not loaded.';
+    return;
+  }
   const accounts = normalizeAccounts(profile.accounts, true);
   const allowed = new Set(accounts.map(a => a.login));
   const cache = normalizeCache(profile.cache);
@@ -4179,6 +4935,7 @@ function loadRegisterProfile(id) {
   S.cache = cache;
   S.snaps = snaps;
   S.activity = activity;
+  trimRetention();
   S.orgTried = {};
   S.query = ''; S.role = 'all'; S.feedAccount = 'all'; S.feedType = 'all';
   if ($('#searchInput')) $('#searchInput').value = '';
@@ -4197,7 +4954,7 @@ function loadRegisterProfile(id) {
   applyTheme(S.settings.theme);
   const entries = registerEntries();
   if (S.auth) entries.unshift([K.auth, S.auth]);
-  const saved = notePersist(writeTransaction(entries));
+  const saved = notePersist(await writeTransaction(entries));
   S.registerUnsaved = !saved;
   renderAll();
   renderSettings();
@@ -4208,12 +4965,14 @@ function loadRegisterProfile(id) {
   toast(saved ? 'Profile loaded.' : 'Profile loaded, but not saved.');
 }
 
-function deleteRegisterProfile(id) {
+async function deleteRegisterProfile(id) {
   const profile = readProfiles().find(p => p.id === id);
   if (!profile) return;
   if (!window.confirm('Delete the saved profile "' + profile.name + '"? The register itself is not affected.')) return;
-  const list = readProfiles().filter(p => p.id !== id);
-  if (!write(K.profiles, list)) {
+  const previous = S.profiles;
+  S.profiles = readProfiles().filter(p => p.id !== id);
+  if (!await persistProfiles()) {
+    S.profiles = previous;
     const note = $('#savedProfileNote');
     if (note) note.textContent = 'The browser refused to update saved profiles.';
     return;
@@ -4268,7 +5027,7 @@ function handleRowAction(e) {
   }
 }
 
-function handleSheetAction(e) {
+async function handleSheetAction(e) {
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
@@ -4278,7 +5037,7 @@ function handleSheetAction(e) {
     const prior = a.note;
     a.note = $('#sheetNote').value.trim().slice(0, 120);
     const saved = $('#noteSaved');
-    if (!persistAccounts()) {
+    if (!await persistAccounts()) {
       a.note = prior;
       if (saved) saved.textContent = 'Not saved. Storage may be full.';
       return;
@@ -4289,13 +5048,15 @@ function handleSheetAction(e) {
     setTimeout(() => { if (saved) saved.textContent = ''; }, 2200);
   } else if (act === 'sheet-sync') {
     syncSingle(a);
+  } else if (act === 'print-sheet') {
+    printDocument('sheet');
   } else if (act === 'remove') {
     S.confirmRemove = login;
     renderSheet(login, true);
     const confirm = $('#sheet [data-act="remove-confirm"]');
     if (confirm) confirm.focus();
   } else if (act === 'remove-confirm') {
-    removeAccount(login);
+    await removeAccount(login);
   } else if (act === 'remove-cancel') {
     S.confirmRemove = null;
     renderSheet(login, true);
@@ -4329,6 +5090,10 @@ function onKeydown(e) {
 function bindEvents() {
   $('#gateForm').addEventListener('submit', onGateSubmit);
   $('#setupPass').addEventListener('input', updatePassHint);
+  $('#setupEncrypt').addEventListener('change', e => {
+    $('#gateRememberRow').hidden = !!e.target.checked;
+    $('#gateRemember').checked = !e.target.checked;
+  });
   $('#gateForgot').addEventListener('click', () => {
     $('#gateForm').hidden = true;
     $('#gateReset').hidden = false;
@@ -4343,7 +5108,7 @@ function bindEvents() {
 
   $$('.navbtn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   $('#lockBtn').addEventListener('click', lockRegister);
-  $('#syncAllBtn').addEventListener('click', syncAll);
+  $('#syncAllBtn').addEventListener('click', () => syncAll());
   $('#firstRunBtn').addEventListener('click', () => {
     if (!S.accounts.length) revealAdd();
     else syncAll();
@@ -4387,20 +5152,20 @@ function bindEvents() {
   $('#sheet').addEventListener('click', handleSheetAction);
   document.addEventListener('keydown', onKeydown);
 
-  $$('input[name="setTheme"]').forEach(r => r.addEventListener('change', e => {
+  $$('input[name="setTheme"]').forEach(r => r.addEventListener('change', async e => {
     if (!e.target.checked) return;
     applyTheme(e.target.value);
     S.settings.theme = currentTheme();
     S.settings.plate = S.settings.theme;
     if ($('#setIOS')) $('#setIOS').checked = false;
-    if (write(K.settings, S.settings)) clearStorageNotice(); else notePersist(false);
+    if (await writeTransaction([[K.settings, S.settings]])) clearStorageNotice(); else notePersist(false);
     paintStaticSeals();
     paintSeals(document);
     announce('Appearance set to ' + (THEME_NAME[currentTheme()] || 'Dusk') + '.');
   }));
 
   const iosToggle = $('#setIOS');
-  if (iosToggle) iosToggle.addEventListener('change', e => {
+  if (iosToggle) iosToggle.addEventListener('change', async e => {
     if (e.target.checked) {
       if (S.settings.theme === 'paper' || S.settings.theme === 'dusk') S.settings.plate = S.settings.theme;
       applyTheme('ios');
@@ -4409,7 +5174,7 @@ function bindEvents() {
     }
     S.settings.theme = currentTheme();
     $$('input[name="setTheme"]').forEach(r => { r.checked = r.value === S.settings.theme; });
-    if (write(K.settings, S.settings)) clearStorageNotice(); else notePersist(false);
+    if (await writeTransaction([[K.settings, S.settings]])) clearStorageNotice(); else notePersist(false);
     paintStaticSeals();
     paintSeals(document);
     announce('Appearance set to ' + (THEME_NAME[currentTheme()] || 'Dusk') + '.');
@@ -4431,6 +5196,74 @@ function bindEvents() {
     e.preventDefault();
     saveRegisterProfile();
   });
+
+  $('#readingForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const next = Object.assign({}, S.settings, {
+      syncMode: $('#setSyncMode').value === 'quick' ? 'quick' : 'full',
+      repoScope: $('#setRepoScope').value === 'all' ? 'all' : 'latest',
+      freshMinutes: Number($('#setFresh').value) || 0,
+      snapDays: Number($('#setSnapDays').value) || 180,
+      activityLimit: Number($('#setActivityLimit').value) || 400
+    });
+    S.settings = next;
+    trimRetention();
+    const saved = notePersist(await writeTransaction([[K.settings, S.settings], [K.snaps, S.snaps], [K.activity, S.activity]]));
+    if (!saved) {
+      $('#readingSaved').textContent = 'Not saved. Storage may be full, or another tab changed the register.';
+      return;
+    }
+    clearStorageNotice();
+    $('#readingSaved').textContent = 'Saved.';
+    setTimeout(() => { $('#readingSaved').textContent = ''; }, 2200);
+    renderSyncNote();
+    renderLedger();
+    renderStorageInfo();
+    if (S.view === 'statement') renderCharts();
+    toast('Reading settings saved.');
+  });
+
+  $('#vaultForm').addEventListener('submit', e => { e.preventDefault(); });
+  $('#vaultEnable').addEventListener('click', async () => {
+    const pass = $('#vaultPass').value;
+    const status = $('#vaultSaved');
+    status.textContent = '';
+    if (pass.length < 8) { status.textContent = 'Enter the current passphrase (eight characters or more).'; return; }
+    const btn = $('#vaultEnable');
+    btn.disabled = true; btn.textContent = 'Encrypting\u2026';
+    try {
+      await enableVault(pass);
+      status.textContent = 'Encrypted. The next reload asks for the passphrase.';
+      renderStorageInfo();
+      renderSettings();
+      status.textContent = 'Encrypted. The next reload asks for the passphrase.';
+      toast('The register is now encrypted at rest.');
+    } catch (err) {
+      status.textContent = err && err.message ? err.message : 'The register could not be encrypted.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Encrypt at rest';
+    }
+  });
+  $('#vaultDisable').addEventListener('click', async () => {
+    if (!window.confirm('Remove encryption at rest? The register will be stored as plain JSON readable by anything with access to this browser profile.')) return;
+    const status = $('#vaultSaved');
+    if (!disableVault()) { status.textContent = 'The browser refused to write the plain register. Storage may be full.'; return; }
+    renderStorageInfo();
+    renderSettings();
+    status.textContent = 'Encryption removed. The data is stored as plain JSON again.';
+    toast('Encryption at rest removed.');
+  });
+
+  $('#persistBtn').addEventListener('click', requestPersistence);
+  $('#fullBackupBtn').addEventListener('click', () => downloadFullBackup('manual'));
+  $('#encryptedBackupBtn').addEventListener('click', encryptedBackup);
+  $('#printBtn').addEventListener('click', () => printDocument('all'));
+  $('#restoreSafetyBtn').addEventListener('click', async () => {
+    if (!S.safety) { toast('There is no safety copy.'); return; }
+    if (!window.confirm('Replace the current register with the safety copy from ' + longDate(new Date(S.safety.at)) + '?')) return;
+    await restoreSafetyCopy();
+  });
+  $('#retryFailedBtn').addEventListener('click', () => syncAll({ onlyFailed: true }));
   $('#savedProfilesList').addEventListener('click', e => {
     const btn = e.target.closest('[data-profile-load],[data-profile-delete]');
     if (!btn) return;
@@ -4438,7 +5271,7 @@ function bindEvents() {
     else deleteRegisterProfile(btn.dataset.profileDelete);
   });
 
-  $('#profileForm').addEventListener('submit', e => {
+  $('#profileForm').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('#setName').value.trim();
     if (!name) { $('#setName').focus(); return; }
@@ -4450,8 +5283,8 @@ function bindEvents() {
     const nextAuth = S.auth ? Object.assign({}, S.auth, { name: next.name }) : null;
     const entries = [[K.settings, next]];
     if (nextAuth) entries.push([K.auth, nextAuth]);
-    if (!notePersist(writeTransaction(entries))) {
-      $('#profileSaved').textContent = 'Not saved. Storage may be full.';
+    if (!notePersist(await writeTransaction(entries))) {
+      $('#profileSaved').textContent = 'Not saved. Storage may be full, or another tab changed the register.';
       return;
     }
     S.settings = next;
@@ -4460,6 +5293,7 @@ function bindEvents() {
     armIdle();
     renderMeta();
     paintStaticSeals();
+    renderStorageInfo();
     $('#profileSaved').textContent = 'Saved.';
     setTimeout(() => { $('#profileSaved').textContent = ''; }, 2200);
     toast('Register settings saved.');
@@ -4474,6 +5308,7 @@ function bindEvents() {
     err.hidden = true; saved.textContent = '';
     if (p1.length < 8) { err.textContent = 'The new passphrase needs at least eight characters.'; err.hidden = false; return; }
     if (p1 !== p2) { err.textContent = 'The two new passphrases do not match.'; err.hidden = false; return; }
+    if (revisionChanged()) { markConflict(); err.textContent = 'Another tab changed the register. Reload before changing the passphrase.'; err.hidden = false; return; }
     btn.disabled = true; btn.textContent = 'Changing\u2026';
     try {
       const current = await derive(cur, S.auth.salt, S.auth.iter || PBKDF2_ITER);
@@ -4481,18 +5316,40 @@ function bindEvents() {
       const salt = randomB64(16);
       const hash = await derive(p1, salt);
       const nextAuth = Object.assign({}, S.auth, { salt, hash, iter: PBKDF2_ITER });
-      if (!write(K.auth, nextAuth)) {
+      let nextVault = null, nextKey = null;
+      if (S.vaultMode) {
+        const vsalt = randomB64(16);
+        nextKey = await deriveAesKey(p1, vsalt);
+        const enc = await encryptState(nextKey, registerState());
+        nextVault = {
+          app: 'statement-of-accounts', v: 2, enc: 'AES-GCM', iter: PBKDF2_ITER,
+          salt: vsalt, iv: enc.iv, data: enc.data, at: Date.now()
+        };
+      }
+      const before = snapshotRaw([K.auth, K.vault, K.rev, K.safety]);
+      let ok = true;
+      if (nextVault) ok = rawSet(K.vault, JSON.stringify(nextVault));
+      if (ok) ok = rawSet(K.auth, JSON.stringify(nextAuth));
+      const rev = S.vaultMode ? randomB64(9) : '';
+      if (ok && S.vaultMode) {
+        drop(K.safety);
+        ok = rawSet(K.rev, rev);
+      }
+      if (!ok) {
+        restoreRaw(before);
         notePersist(false);
         err.textContent = 'This browser refused to save the new passphrase. The old one is unchanged.';
         err.hidden = false;
         return;
       }
       S.auth = nextAuth;
+      if (nextVault) { vaultKey = nextKey; vaultSalt = nextVault.salt; S.rev = rev; S.safety = null; }
       clearStorageNotice();
       $('#curPass').value = ''; $('#newPass').value = ''; $('#newPass2').value = '';
       err.textContent = ''; err.hidden = true;
       saved.textContent = 'Changed.';
-      toast('Passphrase changed.');
+      renderStorageInfo();
+      toast(S.vaultMode ? 'Passphrase changed and the vault re-encrypted.' : 'Passphrase changed.');
     } catch (ex) {
       err.textContent = 'The passphrase could not be changed in this browser.';
       err.hidden = false;
@@ -4552,6 +5409,14 @@ function bindEvents() {
   $('#resetCancel2').addEventListener('click', () => { $('#resetPanel').hidden = true; });
 
   $('#noticeClose').addEventListener('click', () => setNotice(''));
+  $('#noticeAction').addEventListener('click', () => location.reload());
+
+  window.addEventListener('storage', e => {
+    if (e.key === K.rev && e.newValue && e.newValue !== S.rev && !$('#app').hidden) markConflict();
+    else if (e.key === K.vault && e.newValue && !S.vaultMode && !$('#app').hidden) {
+      setNotice('<b>This register was encrypted in another tab.</b> Reload and unlock it with its passphrase.', 'conflict', 'Reload');
+    }
+  });
 
   ['pointerdown', 'keydown', 'touchstart', 'mousemove'].forEach(ev => document.addEventListener(ev, noteActivity, { passive: true }));
   document.addEventListener('visibilitychange', () => {
