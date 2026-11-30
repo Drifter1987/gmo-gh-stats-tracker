@@ -144,9 +144,11 @@ node tests/serve.js
 It drives the real `index.html` through setup, encryption, reload/unlock,
 cross-tab conflict, a forced simultaneous vault-commit race, import and safety
 restore, profile/full backup, encrypted backup import, passphrase re-wrap,
-removing encryption, and the CSP/accessibility invariants. It
-clears only the `127.0.0.1:4399` origin and never calls GitHub. The working
-register on another port is untouched.
+Full/latest sync against an in-frame GitHub mock (including a rename), the
+quota prompt, retry-failed, the print-class lifecycle, removing encryption,
+and the CSP/accessibility invariants. It clears only the `127.0.0.1:4399`
+origin and never reaches GitHub; the sync checks replace `fetch` with an
+in-frame mock. The working register on another port is untouched.
 
 ## Browser support
 

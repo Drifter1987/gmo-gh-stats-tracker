@@ -24,7 +24,7 @@
 </head>
 <body>
 <h1>Statement of Accounts — regression harness</h1>
-<p>This page drives the real <code>index.html</code> in an iframe on this dedicated origin. It only clears storage for <code>127.0.0.1:4399</code>; it never touches another register and never calls GitHub.</p>
+<p>This page drives the real <code>index.html</code> in an iframe on this dedicated origin. It only clears storage for <code>127.0.0.1:4399</code>; it never touches another register and never reaches GitHub. The sync checks replace <code>fetch</code> with an in-frame mock.</p>
 <p class="hint">Start it with <code>node tests/serve.js</code>, then open <code>http://127.0.0.1:4399/</code>.</p>
 <ol id="results"></ol>
 <div id="summary">Running…</div>
@@ -152,6 +152,82 @@
     return () => {
       subtle.encrypt = original;
       if (marker) w.__raceEncryptStarted = false;
+    };
+  }
+
+  function mockGithubResponse(data, status, remaining) {
+    const headers = {
+      'x-ratelimit-limit': '60',
+      'x-ratelimit-remaining': String(remaining == null ? 50 : remaining),
+      'x-ratelimit-reset': String(Math.floor((Date.now() + 3600000) / 1000))
+    };
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      headers: { get(name) { return headers[String(name).toLowerCase()] || null; } },
+      json: async () => data,
+      text: async () => JSON.stringify(data)
+    };
+  }
+  function installGithubMock(f, route) {
+    const w = win(f);
+    const calls = [];
+    const original = w.fetch;
+    w.fetch = async (url, options) => {
+      const parsed = new w.URL(String(url), w.location.href);
+      const path = parsed.pathname + parsed.search;
+      const headers = options && options.headers ? options.headers : {};
+      calls.push({ path, headers });
+      const reply = route(path) || {};
+      return mockGithubResponse(reply.data, reply.status || 200, reply.remaining);
+    };
+    return {
+      calls,
+      restore() { w.fetch = original; }
+    };
+  }
+  function apiUser(login, repos) {
+    return {
+      login, name: login, avatar_url: '', followers: 10, following: 1,
+      public_repos: repos, bio: '', company: '', location: '', blog: '',
+      created_at: '2020-01-01T00:00:00Z', html_url: 'https://github.com/' + login
+    };
+  }
+  function apiRepos(login) {
+    return [
+      { name: 'alpha', full_name: login + '/alpha', stargazers_count: 10, forks_count: 1, language: 'JavaScript', description: 'Alpha', html_url: 'https://github.com/' + login + '/alpha', updated_at: '2026-01-01T00:00:00Z' },
+      { name: 'beta', full_name: login + '/beta', stargazers_count: 2, forks_count: 0, language: 'Go', description: 'Beta', html_url: 'https://github.com/' + login + '/beta', updated_at: '2026-01-02T00:00:00Z' }
+    ];
+  }
+  function apiEvents(login) {
+    return [{
+      id: 'event-' + login, type: 'PushEvent', created_at: new Date().toISOString(),
+      repo: { name: login + '/alpha' }, payload: { ref: 'refs/heads/main' }
+    }];
+  }
+  function syncFixture() {
+    const t = Date.now() - 3600000;
+    return {
+      app: 'statement-of-accounts', v: 2, scope: 'register',
+      accounts: [
+        { id: 'old-handle', login: 'old-handle', label: 'Personal', note: '', addedAt: t, lastSync: 0, status: 'idle', error: '' },
+        { id: 'broken-handle', login: 'broken-handle', label: 'Work', note: '', addedAt: t, lastSync: 0, status: 'idle', error: '' }
+      ],
+      cache: {
+        'old-handle': {
+          etags: { user: 'u-old', repos: 'r-old', events: 'e-old' },
+          user: { login: 'old-handle', name: 'Old', avatar_url: '', followers: 5, following: 1, public_repos: 2, bio: '', company: '', location: '', blog: '', created_at: '', html_url: 'https://github.com/old-handle' },
+          repos: [{ name: 'legacy', full_name: 'old-handle/legacy', stars: 9, forks: 0, lang: 'C', desc: '', url: '', updated: '', fork: false, archived: false }],
+          fetchedAt: t, prev: { stars: 8, followers: 4, repos: 2 }
+        }
+      },
+      snaps: { 'old-handle': [{ t, stars: 9, followers: 5, repos: 2 }] },
+      activity: [{ id: 'old-event', login: 'old-handle', type: 'PushEvent', kind: 'push', at: t, action: 'Pushed to', target: 'old-handle/legacy', note: '', url: '' }],
+      settings: {
+        name: 'Sync harness', autoLock: 15, lockOnHide: false,
+        theme: 'dusk', plate: 'dusk', syncMode: 'full', repoScope: 'latest',
+        freshMinutes: 0, snapDays: 180, activityLimit: 400
+      }
     };
   }
 
@@ -360,6 +436,138 @@
     assert(localStorage.getItem('ghat.v1.settings'), 'settings were not written in plaintext');
     assert(localStorage.getItem('ghat.v1.accounts'), 'accounts were not written in plaintext');
     assert(d.querySelectorAll('#ledgerRows .lrow').length === 1, 'account vanished when encryption was removed');
+  });
+
+  test('Full/latest sync follows a rename and reads events', async () => {
+    const d = doc(frame);
+    const w = win(frame);
+    w.confirm = () => true;
+    importPayload(frame, syncFixture(), 'sync-fixture.json');
+    await waitFor(() => /Imported 2 accounts/.test(d.querySelector('#importNote').textContent), 'sync fixture import', 15000);
+    await settings(frame);
+    assert(d.querySelector('#setSyncMode').value === 'full', 'fixture did not use Full mode');
+    assert(d.querySelector('#setRepoScope').value === 'latest', 'fixture did not use latest scope');
+
+    const mock = installGithubMock(frame, path => {
+      if (path === '/users/old-handle') return { data: apiUser('new-handle', 2), remaining: 50 };
+      if (path.startsWith('/users/new-handle/repos')) return { data: apiRepos('new-handle'), remaining: 50 };
+      if (path.startsWith('/users/new-handle/events/public')) return { data: apiEvents('new-handle'), remaining: 50 };
+      if (path === '/users/broken-handle') return { status: 404, data: { message: 'Not Found' }, remaining: 50 };
+      return { status: 404, data: {}, remaining: 50 };
+    });
+    try {
+      d.querySelector('#syncAllBtn').click();
+      await waitFor(() => /Sync finished\. 1 read, 1 failed/.test(d.querySelector('#announce').textContent), 'full sync', 15000);
+      assert(mock.calls.length === 4, 'expected four API calls, got ' + mock.calls.length);
+      assert(mock.calls.every(c => c.headers['X-GitHub-Api-Version'] === '2022-11-28'), 'API version was not pinned');
+      assert(mock.calls.some(c => c.path === '/users/old-handle'), 'the renamed account was not read');
+      assert(mock.calls.some(c => c.path === '/users/new-handle/repos?per_page=100&sort=updated'), 'latest repositories were not read');
+      assert(mock.calls.some(c => c.path === '/users/new-handle/events/public?per_page=30'), 'Full mode did not read events');
+      assert(!mock.calls.some(c => /[?&]page=\d/.test(c.path)), 'latest scope paginated repositories');
+
+      const accounts = JSON.parse(localStorage.getItem('ghat.v1.accounts') || '[]');
+      assert(!accounts.some(a => a.login === 'old-handle'), 'the old handle remained on the register');
+      assert(accounts.some(a => a.login === 'new-handle' && a.status === 'ok'), 'the renamed handle was not saved');
+      assert(accounts.some(a => a.login === 'broken-handle' && a.status === 'err'), 'the failing account was not marked failed');
+      const cache = JSON.parse(localStorage.getItem('ghat.v1.cache') || '{}');
+      assert(cache['new-handle'] && cache['new-handle'].repos.length === 2, 'renamed cache did not receive both repositories');
+      assert(!cache['old-handle'], 'the old cache key survived the rename');
+      assert(cache['new-handle'].repoPages === 1, 'latest scope reported more than one repository page');
+      const snaps = JSON.parse(localStorage.getItem('ghat.v1.snaps') || '{}');
+      assert(snaps['new-handle'] && !snaps['old-handle'], 'snapshot history did not follow the rename');
+      const activity = JSON.parse(localStorage.getItem('ghat.v1.activity') || '[]');
+      assert(activity.some(e => e.login === 'new-handle'), 'activity did not follow the rename');
+      assert(!activity.some(e => e.login === 'old-handle'), 'activity kept the old handle');
+      assert(d.querySelector('#retryFailedBtn').hidden === false, 'Retry failed was not exposed');
+    } finally {
+      mock.restore();
+    }
+  });
+
+  test('retry-failed reads only the failed account', async () => {
+    const d = doc(frame);
+    const mock = installGithubMock(frame, path => {
+      if (path === '/users/broken-handle') return { data: apiUser('broken-handle', 1), remaining: 1 };
+      if (path.startsWith('/users/broken-handle/repos')) return { data: apiRepos('broken-handle').slice(0, 1), remaining: 1 };
+      if (path.startsWith('/users/broken-handle/events/public')) return { data: apiEvents('broken-handle'), remaining: 1 };
+      return { status: 500, data: {}, remaining: 1 };
+    });
+    try {
+      d.querySelector('#retryFailedBtn').click();
+      await waitFor(() => /Sync finished\. 1 read, 0 failed/.test(d.querySelector('#announce').textContent), 'retry failed', 15000);
+      assert(mock.calls.length === 3, 'retry made ' + mock.calls.length + ' calls instead of three');
+      assert(mock.calls.every(c => c.path.indexOf('/users/broken-handle') === 0), 'retry touched a successful account');
+      assert(d.querySelector('#retryFailedBtn').hidden === true, 'Retry failed stayed visible');
+      const accounts = JSON.parse(localStorage.getItem('ghat.v1.accounts') || '[]');
+      assert(accounts.every(a => a.status === 'ok'), 'an account remained failed after retry');
+    } finally {
+      mock.restore();
+    }
+  });
+
+  test('quota confirmation guards an over-budget sync', async () => {
+    const d = doc(frame);
+    const w = win(frame);
+    const prompts = [];
+    let allow = false;
+    w.confirm = message => { prompts.push(message); return allow; };
+    const mock = installGithubMock(frame, path => {
+      if (path === '/users/new-handle') return { data: apiUser('new-handle', 2), remaining: 1 };
+      if (path.startsWith('/users/new-handle/repos')) return { data: apiRepos('new-handle'), remaining: 1 };
+      if (path.startsWith('/users/new-handle/events/public')) return { data: apiEvents('new-handle'), remaining: 1 };
+      if (path === '/users/broken-handle') return { data: apiUser('broken-handle', 1), remaining: 1 };
+      if (path.startsWith('/users/broken-handle/repos')) return { data: apiRepos('broken-handle').slice(0, 1), remaining: 1 };
+      if (path.startsWith('/users/broken-handle/events/public')) return { data: apiEvents('broken-handle'), remaining: 1 };
+      return { status: 404, data: {}, remaining: 1 };
+    });
+    try {
+      d.querySelector('#syncAllBtn').click();
+      await waitFor(() => prompts.length === 1, 'quota confirmation', 8000);
+      assert(/6 GitHub calls/.test(prompts[0]), 'quota prompt did not name the estimate');
+      assert(/only 1 remain/.test(prompts[0]), 'quota prompt did not name the remaining budget');
+      assert(mock.calls.length === 0, 'a declined quota prompt still made API calls');
+
+      allow = true;
+      d.querySelector('#syncAllBtn').click();
+      await waitFor(() => /Sync finished\. 2 read, 0 failed/.test(d.querySelector('#announce').textContent), 'confirmed sync', 20000);
+      assert(mock.calls.length === 6, 'confirmed sync made ' + mock.calls.length + ' calls instead of six');
+      const accounts = JSON.parse(localStorage.getItem('ghat.v1.accounts') || '[]');
+      assert(accounts.every(a => a.status === 'ok'), 'confirmed sync did not finish both accounts');
+    } finally {
+      mock.restore();
+    }
+  });
+
+  test('print actions set and clear both print classes', async () => {
+    const d = doc(frame);
+    const w = win(frame);
+    const priorPrint = w.print;
+    let printed = 0;
+    w.print = () => { printed++; };
+    try {
+      await settings(frame);
+      d.querySelector('#printBtn').click();
+      await waitFor(() => d.body.classList.contains('print-all'), 'print-all class');
+      await waitFor(() => printed === 1, 'print all invoked');
+      w.dispatchEvent(new w.Event('afterprint'));
+      await waitFor(() => !d.body.classList.contains('print-all'), 'print-all cleanup');
+
+      d.querySelector('.navbtn[data-view="statement"]').click();
+      await waitFor(() => !d.querySelector('#view-statement').hidden, 'statement view');
+      const handle = Array.from(d.querySelectorAll('#ledgerRows .lrow__handle')).find(b => b.dataset.login === 'new-handle');
+      assert(handle, 'renamed account row is missing');
+      handle.click();
+      await waitFor(() => !d.querySelector('#sheet').hidden, 'account sheet');
+      d.querySelector('#sheet [data-act="print-sheet"]').click();
+      await waitFor(() => d.body.classList.contains('print-sheet'), 'print-sheet class');
+      await waitFor(() => printed === 2, 'print sheet invoked');
+      w.dispatchEvent(new w.Event('afterprint'));
+      await waitFor(() => !d.body.classList.contains('print-sheet'), 'print-sheet cleanup');
+      assert(!d.body.classList.contains('print-all'), 'print-all class lingered after the sheet print');
+      d.querySelector('#sheetClose').click();
+    } finally {
+      w.print = priorPrint;
+    }
   });
 
   test('security and accessibility invariants are present', async () => {

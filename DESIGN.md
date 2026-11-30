@@ -628,14 +628,19 @@ not modified; every live check ran on an isolated 4318 origin.
   safety restore, profile save; two-tab revision conflict; account removal;
   settings and retention saves. The Full/latest path was exercised in the
   earlier pass; both payloads share the same scheduler.
-- `tests/serve.js` + `tests/regression.html` on 4399: 11/11 checks pass — setup,
-  settings controls, vault persistence, cross-tab conflict, a forced
+- `tests/serve.js` + `tests/regression.html` on 4399: 15/15 checks pass —
+  setup, settings controls, vault persistence, cross-tab conflict, a forced
   simultaneous vault commit (second tab was held at AES-GCM until the first
   commit engaged), import/safety, profile + full backup, encrypted backup
   round-trip, passphrase re-wrap with a reload under the new passphrase,
+  Full/latest sync against an in-frame GitHub mock (rename migration, event
+  read, no repository pagination), retry-failed isolation, the quota prompt
+  rejected and then accepted, the print-all/print-sheet class lifecycle,
   removing encryption, and CSP/API/accessibility invariants. The harness clears
   only the 4399 origin and makes no GitHub request.
-- Not exercised: the native print dialog and PDF output (the media rules and
-  classes were inspected), `file://` loading (the browser tool accepts HTTP(S)
-  only), a real renamed GitHub account, a >10,000-repository account, screen
-  readers, and non-Chromium engines. The live quota was left with calls to spare.
+- Not exercised: the native print dialog and PDF output (the class lifecycle
+  and media rules were checked, but the dialog was not opened), `file://`
+  loading (the browser tool accepts HTTP(S) only), a real GitHub rename
+  redirect (the harness uses a mocked API), a >10,000-repository account,
+  screen readers, and non-Chromium engines. The live quota was left with calls
+  to spare.
