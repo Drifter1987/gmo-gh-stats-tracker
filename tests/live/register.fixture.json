@@ -1,0 +1,42 @@
+{
+  "app": "statement-of-accounts",
+  "v": 2,
+  "scope": "register",
+  "accounts": [
+    {
+      "id": "octocat",
+      "login": "octocat",
+      "label": "Personal",
+      "note": "live fixture",
+      "addedAt": 0,
+      "lastSync": 0,
+      "status": "idle",
+      "error": ""
+    },
+    {
+      "id": "torvalds",
+      "login": "torvalds",
+      "label": "Work",
+      "note": "live fixture",
+      "addedAt": 0,
+      "lastSync": 0,
+      "status": "idle",
+      "error": ""
+    }
+  ],
+  "cache": {},
+  "snaps": {},
+  "activity": [],
+  "settings": {
+    "name": "Live check",
+    "autoLock": 0,
+    "lockOnHide": false,
+    "theme": "dusk",
+    "plate": "dusk",
+    "syncMode": "full",
+    "repoScope": "latest",
+    "freshMinutes": 0,
+    "snapDays": 180,
+    "activityLimit": 400
+  }
+}

@@ -5341,12 +5341,17 @@ function bindEvents() {
     const nextAuth = S.auth ? Object.assign({}, S.auth, { name: next.name }) : null;
     const entries = [[K.settings, next]];
     if (nextAuth) entries.push([K.auth, nextAuth]);
+    /* The vault is sealed from the live state, so the new settings must be in
+       S before the commit starts. Put them back if the commit fails. */
+    const priorSettings = S.settings, priorAuth = S.auth;
+    S.settings = next;
+    if (nextAuth) S.auth = nextAuth;
     if (!notePersist(await writeTransaction(entries))) {
+      S.settings = priorSettings;
+      S.auth = priorAuth;
       $('#profileSaved').textContent = 'Not saved. Storage may be full, or another tab changed the register.';
       return;
     }
-    S.settings = next;
-    if (nextAuth) S.auth = nextAuth;
     clearStorageNotice();
     armIdle();
     renderMeta();
