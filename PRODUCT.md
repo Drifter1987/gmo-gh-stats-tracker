@@ -68,14 +68,14 @@ account is needed; the file opens by double-click or from any static host.
 - `index.html` is the whole client. Everything else is optional.
 - Styling is embedded; the two font files are embedded; no CDN or runtime
   dependency is required.
-- Data lives in `localStorage` on this browser. It does not follow the user to
-  another device without Export/Import; saved profiles stay on this browser and
-  Reset removes them. Normal JSON is readable by anything with access to the
+- Data lives in `localStorage` on this browser: the register, saved profiles and
+  speed-test history. It does not follow the user to another device without
+  Export/Import; Reset removes it. Normal JSON is readable by anything with access to the
   browser profile; at-rest encryption is the opt-in remedy, not a substitute for
   device security.
 - The page pins GitHub REST API version `2022-11-28` and uses a
-  Content-Security-Policy limited to the app's inline assets, GitHub avatars and
-  `api.github.com`.
+  Content-Security-Policy limited to the app's inline assets, GitHub avatars,
+  `api.github.com` and the Cloudflare speed-test host.
 - The app is a browser document. It must work at 390px with a thumb and at a
   1440px desk without becoming a different product.
 - Appearance is stored with the register settings. Dusk is the default; Paper is

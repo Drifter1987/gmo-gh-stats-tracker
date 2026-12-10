@@ -614,7 +614,8 @@ not modified; every live check ran on an isolated 4318 origin.
   conflict role, sort headers, dialog focus trap and chart text alternatives are
   kept. The storage panel exposes usage and persistence as text, not only a bar.
 - A CSP meta tag limits scripts and styles to the inline file, images to GitHub
-  avatars, and network requests to `api.github.com`. Every API request pins
+  avatars, and network requests to `api.github.com` and the Cloudflare
+  speed-test host. Every API request pins
   `X-GitHub-Api-Version: 2022-11-28`.
 
 ### Verification

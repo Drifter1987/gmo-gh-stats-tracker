@@ -26,19 +26,23 @@ on, and the register keeps the latest public numbers in this browser.
   reads skip events. The repository scope is the latest 100 public repositories
   or every public repository, one API page at a time. Accounts read recently
   can be skipped, and snapshot history and activity retention are selectable.
+- **Speed test.** Measure ping, download and upload against Cloudflare's public
+  test endpoints, with the last 30 results kept in the register. It runs only
+  when you start it and uses about 25 MB down and 6 MB up. Results are
+  approximate.
 - **Reports.** Activity over the last 30 days and holdings by primary
   language, plus a per-account sheet with the raw counts and entries. The
   statement and an account sheet both print to paper or PDF.
 - **Saved profiles.** Store up to 12 named local snapshots of the whole
-  register — every account, reading, activity entry and setting — and load,
+  register — every account, reading, activity entry, speed result and setting — and load,
   overwrite or delete them from Settings.
 - **Backups and portability.** Export the register as plain JSON; import it on
   another browser or machine. A full backup also carries saved profiles, and
   an encrypted backup wraps either copy in AES-GCM under its own passphrase.
   Imports and profile loads leave a one-slot safety copy before replacing the
   register.
-- **Encryption at rest.** Optionally wrap accounts, readings, activity and
-  profiles in AES-GCM in this browser. When it is on, the passphrase is required
+- **Encryption at rest.** Optionally wrap accounts, readings, activity,
+  speed-test history and profiles in AES-GCM in this browser. When it is on, the passphrase is required
   after every reload; remembering the session is disabled, and a forgotten
   passphrase cannot be recovered.
 - **Storage that is honest.** The app reports its byte usage, asks the browser to
@@ -58,11 +62,11 @@ on, and the register keeps the latest public numbers in this browser.
 
 - There is no server, no analytics, no CDN and no font fetch: the CSS, the two
   font files and the icons are embedded in the HTML.
-- The only network calls are to `api.github.com` (public profile data) and
-  GitHub's avatar host. The app never asks for a GitHub password and never
-  writes to GitHub.
-- All data — the passphrase hash, accounts, readings, activity, settings and
-  saved profiles — lives in this browser's `localStorage`. It does not follow
+- The network calls are to `api.github.com` (public profile data), GitHub's
+  avatar host, and Cloudflare's public speed-test endpoints when you start a
+  test. The app never asks for a GitHub password and never writes to GitHub.
+- All data — the passphrase hash, accounts, readings, activity, speed-test
+  history, settings and saved profiles — lives in this browser's `localStorage`. It does not follow
   you to another device unless you export it. At-rest encryption is opt-in: when
   enabled, the account and reading data is written only as a vault envelope;
   the passphrase hash, rate meter and verifier cache remain outside it, and the
@@ -72,7 +76,7 @@ on, and the register keeps the latest public numbers in this browser.
   recovered; if it is lost, the register can only be reset.
 - The page pins GitHub's REST API version (`2022-11-28`) and declares a
   Content-Security-Policy that allows inline app code, embedded fonts, GitHub
-  avatars and `api.github.com` requests only.
+  avatars, `api.github.com` and the Cloudflare speed-test host.
 - An optional personal access token is held in memory only, is never stored,
   and disappears on reload. It exists to raise the API rate limit; the app
   reads GitHub's public endpoints, so private repositories do not appear.

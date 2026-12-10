@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.githubusercontent.com; font-src data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com https://*.githubusercontent.com; font-src data:; connect-src https://api.github.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statement of Accounts — GitHub register</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a1411'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%2393cbb7' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%2393cbb7' stroke-width='.8'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23e06a4e'/%3E%3C/svg%3E">
@@ -1292,6 +1292,53 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
   :focus-visible{outline:2px solid Highlight!important;outline-offset:2px}
   .lrow:hover,.lrow:focus-within{background:none}
 }
+/* ============================================================
+   12. SPEED TEST
+   ============================================================ */
+.speed{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:34px;border-top:1px solid var(--ink);padding-top:16px}
+.speed__panel{min-width:0;padding-right:34px;border-right:1px solid var(--rule)}
+.speed__title{font-size:var(--t-s);margin-bottom:2px}
+.speed__gauge{position:relative;width:min(330px,100%);margin:4px auto 0;aspect-ratio:220/120}
+.speed__gauge svg{display:block;width:100%;height:auto}
+.speed__track,.speed__arc{fill:none;stroke-width:10}
+.speed__track{stroke:var(--rule)}
+.speed__arc{stroke:var(--green-3);stroke-dasharray:100;transition:stroke-dashoffset .18s linear}
+.speed__readout{position:absolute;left:0;right:0;bottom:2px;text-align:center;pointer-events:none}
+.speed__readout span{display:block;font-size:clamp(2.5rem,6.4vw,4.1rem);line-height:.9;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.speed__readout small{display:block;margin-top:5px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.speed__status{font-size:12px;line-height:1.45;color:var(--ink);min-height:2.9em;margin:8px auto 0;text-align:center;max-width:46ch}
+.speed__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:8px}
+.speed__stats > div{padding:10px 12px 9px;border-right:1px solid var(--rule);min-width:0}
+.speed__stats > div:last-child{border-right:0}
+.speed__label{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-2);font-weight:600;margin-bottom:3px}
+.speed__stats b{display:flex;align-items:baseline;gap:4px;font-size:var(--t-xl);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.speed__stats b i{font-style:normal;font-size:9.5px;letter-spacing:.04em;color:var(--ink-2);font-weight:500}
+.speed__actions{display:flex;gap:8px;margin-top:14px;align-items:center}
+.speed__history{min-width:0}
+.speed__historyhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.speed__historyhead h2{font-size:var(--t-s);letter-spacing:-.004em}
+.speed__empty{font-size:12px;line-height:1.5;color:var(--ink-2);max-width:40ch;padding:12px 0;border-bottom:1px solid var(--rule)}
+.speedrow{display:grid;grid-template-columns:minmax(82px,1.2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule)}
+.speedrow--head{padding:5px 0;border-bottom:1px solid var(--ink);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.speedrow--head span:not(:first-child){text-align:right}
+.speedrow__when{font-size:10.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;line-height:1.35}
+.speedrow__fig{display:flex;align-items:baseline;justify-content:flex-end;gap:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.speedrow__fig b{font-size:12px;font-weight:600}
+.speedrow__fig i{font-style:normal;font-size:9px;color:var(--ink-2)}
+@media (max-width:900px){
+  .speed{grid-template-columns:minmax(0,1fr);gap:22px}
+  .speed__panel{padding-right:0;border-right:0;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+}
+@media (max-width:480px){
+  .speed__stats > div{padding:9px 8px}
+  .speed__stats b{font-size:var(--t-l)}
+  .speedrow{grid-template-columns:minmax(70px,1.1fr) repeat(3,minmax(0,1fr));gap:5px}
+  .speedrow__fig i{display:none}
+  .speedrow__fig b{font-size:11.5px}
+}
+@media (max-width:420px){
+  .navbtn{font-size:10px;letter-spacing:.02em;padding:0 3px}
+}
 @media print{
   @page{margin:14mm}
   html,body{background:#fff!important;color:#000!important}
@@ -1299,7 +1346,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
   .rail,.topbar,.toolbar,.addpanel,.notice,.toasts,.foot,.skip,.scrim,.gate,.sheet__bar,.sheet__foot,.sheet__actions,.sheet__inner .notebox,.lrow__act,.meta-hide{display:none!important}
   .stage{display:block!important;margin:0!important;padding:0!important;min-height:0!important}
   #main{padding:0!important;overflow:visible!important;height:auto!important}
-  #view-activity,#view-settings{display:none!important}
+  #view-activity,#view-settings,#view-speed{display:none!important}
   #view-statement{display:block!important}
   body.sheet-open #view-statement,body.print-sheet #view-statement,body.print-all .sheet{display:none!important}
   body.sheet-open #app,body.print-sheet #app{display:none!important}
@@ -1405,7 +1452,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
         </div>
       </div>
 
-      <p class="gate__foot" id="gateFoot">A local gate, not a GitHub sign-in. The passphrase is stretched with PBKDF2-SHA-256 and stays in this browser; no account is created and nothing is sent anywhere.</p>
+      <p class="gate__foot" id="gateFoot">A local gate, not a GitHub sign-in. The passphrase is stretched with PBKDF2-SHA-256 and stays in this browser; no account is created and the passphrase is never sent anywhere.</p>
     </div>
   </div>
 
@@ -1435,6 +1482,10 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
       <button class="navbtn" type="button" data-view="activity">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 9h3l1.3-4 2.4 7 1.8-5.4.9 2.4h3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Activity
+      </button>
+      <button class="navbtn" type="button" data-view="speed">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.2 11.5a6.5 6.5 0 1 1 11.6 0" stroke-linecap="round"/><path d="M8 8.7 10.8 6" stroke-linecap="round"/><circle cx="8" cy="8.7" r=".9"/></svg>
+        Speed
       </button>
       <button class="navbtn" type="button" data-view="settings">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 5.5h6M12.5 5.5H14M2 10.5h1.5M8 10.5h6" stroke-linecap="round"/><circle cx="10.2" cy="5.5" r="1.5"/><circle cx="5.8" cy="10.5" r="1.5"/></svg>
@@ -1615,6 +1666,42 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
         <div id="feed"></div>
       </section>
 
+      <!-- SPEED -->
+      <section class="view" id="view-speed" aria-labelledby="viewTitle" hidden>
+        <div class="viewhead">
+          <p class="viewhead__lede">Ping, download and upload, measured now. The test runs only when you start it and uses Cloudflare's public test endpoints, not Ookla's service.</p>
+        </div>
+        <div class="speed">
+          <section class="speed__panel" aria-labelledby="speedPanelTitle">
+            <h2 class="speed__title" id="speedPanelTitle">Internet speed</h2>
+            <div class="speed__gauge">
+              <svg viewBox="0 0 220 120" aria-hidden="true">
+                <path class="speed__track" d="M20 108 A 90 90 0 0 1 200 108" pathLength="100"/>
+                <path class="speed__arc" id="speedArc" d="M20 108 A 90 90 0 0 1 200 108" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+              </svg>
+              <div class="speed__readout"><span id="speedValue">—</span><small id="speedUnit">Mbps</small></div>
+            </div>
+            <p class="speed__status" id="speedStatus" aria-live="polite">Ready. A test takes about 20 seconds.</p>
+            <div class="speed__stats" role="group" aria-label="Speed test result">
+              <div><span class="speed__label">Ping</span><b><span id="speedPing">—</span><i>ms</i></b></div>
+              <div><span class="speed__label">Download</span><b><span id="speedDown">—</span><i>Mbps</i></b></div>
+              <div><span class="speed__label">Upload</span><b><span id="speedUp">—</span><i>Mbps</i></b></div>
+            </div>
+            <div class="speed__actions">
+              <button class="btn btn--primary" id="speedStart" type="button">Start test</button>
+              <button class="btn btn--ghost" id="speedStop" type="button" hidden>Stop</button>
+            </div>
+            <p class="art__fine">The gauge uses a logarithmic scale; the numbers are exact. A test uses about 25 MB down and 6 MB up. Wi-Fi, other traffic and device load change the result.</p>
+          </section>
+          <section class="speed__history" aria-labelledby="speedHistoryTitle">
+            <div class="speed__historyhead"><h2 id="speedHistoryTitle">History</h2><button class="btn btn--ghost btn--sm" id="speedClear" type="button" disabled>Clear</button></div>
+            <p class="speed__empty" id="speedEmpty">No tests yet. A finished test is saved in this register.</p>
+            <div class="speedrow speedrow--head" id="speedHistoryHead" aria-hidden="true"><span>Time</span><span>Ping</span><span>Down</span><span>Up</span></div>
+            <div id="speedHistory" role="list"></div>
+          </section>
+        </div>
+      </section>
+
       <!-- SETTINGS -->
       <section class="view" id="view-settings" aria-labelledby="viewTitle" hidden>
         <div class="settings">
@@ -1653,7 +1740,7 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
 
           <section class="art art--wide art--profiles" aria-labelledby="setProfilesTitle">
             <h2 id="setProfilesTitle">Saved profiles</h2>
-            <p class="art__note">Named copies of the whole register — every account, reading and activity entry. They stay in this browser and are guarded by the same passphrase gate; the passphrase itself is never stored in a profile. Export JSON is the portable copy.</p>
+            <p class="art__note">Named copies of the whole register — every account, reading, activity entry and speed result. They stay in this browser and are guarded by the same passphrase gate; the passphrase itself is never stored in a profile. Export JSON is the portable copy.</p>
             <div class="profiles__grid">
               <form id="savedProfileForm" class="stack" novalidate>
                 <div class="field">
@@ -1871,10 +1958,10 @@ html[data-theme="ios"] .field input,html[data-theme="ios"] .field select,html[da
 
           <section class="art art--wide art--note art--last" aria-labelledby="setAboutTitle">
             <h2 id="setAboutTitle">What this is</h2>
-            <p><b>One HTML file with no server behind it.</b> Accounts, readings, saved profiles and the passphrase hash live in this browser's storage. The passphrase is stretched with PBKDF2-SHA-256 at 310,000 iterations and is never transmitted. It guards this screen, not the disk unless encryption at rest is turned on: anyone with access to an unencrypted browser profile can read the stored data.</p>
+            <p><b>One HTML file with no server behind it.</b> Accounts, readings, speed-test history, saved profiles and the passphrase hash live in this browser's storage. The passphrase is stretched with PBKDF2-SHA-256 at 310,000 iterations and is never transmitted. It guards this screen, not the disk unless encryption at rest is turned on: anyone with access to an unencrypted browser profile can read the stored data.</p>
             <p>Figures come from the public GitHub API. There is no GitHub sign-in here — GitHub's OAuth exchange needs a server and a client secret, which a single file cannot hold. A token, if you add one, lives only in this tab's memory and disappears on reload.</p>
             <ul>
-              <li>No account, no analytics, no request beyond GitHub's API and avatar host.</li>
+              <li>No account and no analytics. Sync reads GitHub. The speed test reads Cloudflare only when you start it.</li>
               <li>Clearing this site's data removes the register and saved profiles; export first if it matters.</li>
               <li>Readings are kept to one per account per day, so trends grow from use.</li>
             </ul>
@@ -1953,12 +2040,13 @@ const K = {
   auth: 'ghat.v1.auth', session: 'ghat.v1.session', remember: 'ghat.v1.remember', throttle: 'ghat.v1.throttle',
   settings: 'ghat.v1.settings', accounts: 'ghat.v1.accounts', cache: 'ghat.v1.cache', snaps: 'ghat.v1.snaps',
   activity: 'ghat.v1.activity', meta: 'ghat.v1.meta', verify: 'ghat.v1.verify', profiles: 'ghat.v1.profiles',
-  rev: 'ghat.v1.rev', vault: 'ghat.v1.vault', safety: 'ghat.v1.safety'
+  speed: 'ghat.v1.speed', rev: 'ghat.v1.rev', vault: 'ghat.v1.vault', safety: 'ghat.v1.safety'
 };
 const LABELS = ['Personal', 'Work', 'Client', 'Org', 'Bot'];
 const PBKDF2_ITER = 310000;
 const PROFILE_LIMIT = 12;
-const REGISTER_KEYS = new Set([K.settings, K.accounts, K.cache, K.snaps, K.activity, K.profiles]);
+const SPEED_HISTORY_LIMIT = 30;
+const REGISTER_KEYS = new Set([K.settings, K.accounts, K.cache, K.snaps, K.activity, K.profiles, K.speed]);
 let vaultKey = null;
 let vaultSalt = '';
 
@@ -2071,7 +2159,8 @@ function mulberry32(a) {
    ============================================================ */
 const S = {
   auth: null, name: '', view: 'statement', gateMode: 'setup', gateBusy: false,
-  accounts: [], cache: {}, snaps: {}, activity: [], profiles: [], settings: {}, meta: {},
+  accounts: [], cache: {}, snaps: {}, activity: [], profiles: [], settings: {}, meta: {}, speed: [],
+  speedTest: { running: false, phase: 'idle', ping: null, down: null, up: null, ctrl: null, timer: 0, error: '' },
   query: '', role: 'all', sort: { key: 'stars', dir: -1 },
   feedAccount: 'all', feedType: 'all',
   sync: { running: false, aborted: false, done: 0, total: 0, ok: 0, fail: 0, skipped: 0, renamed: 0 },
@@ -2139,7 +2228,7 @@ function vaultEnvelope() {
 }
 function vaultExists() { return !!rawGet(K.vault); }
 function registerState() {
-  return { settings: S.settings, accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, profiles: S.profiles };
+  return { settings: S.settings, accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, profiles: S.profiles, speed: S.speed };
 }
 function normalizeProfiles(list) {
   return (Array.isArray(list) ? list : []).filter(p => isRecord(p) && p.id && typeof p.name === 'string')
@@ -2213,7 +2302,7 @@ function showGate(mode) {
     ? 'Your GitHub identities, kept in one place. Create a passphrase to hold the register in this browser; the phrase never leaves it.'
     : 'The register of <strong>' + esc(S.auth ? S.auth.name : 'the holder') + '</strong>. Enter the passphrase to open it.';
   $('#gateFoot').textContent = setup
-    ? 'A local gate, not a GitHub sign-in. The passphrase is stretched with PBKDF2-SHA-256 and stays in this browser; no account is created and nothing is sent anywhere.'
+    ? 'A local gate, not a GitHub sign-in. The passphrase is stretched with PBKDF2-SHA-256 and stays in this browser; no account is created and the passphrase is never sent anywhere.'
     : encrypted
       ? 'Encrypted at rest with AES-GCM. The passphrase is required after every reload and cannot be recovered.'
       : 'The gate protects this screen, not the disk. Someone with access to this browser profile can read the stored data.';
@@ -2343,6 +2432,7 @@ async function openRegister(pass) {
 function lockRegister() {
   if ($('#app').hidden) return;
   if (S.sync.running) S.sync.aborted = true;
+  if (S.speedTest.running && S.speedTest.ctrl) S.speedTest.ctrl.abort();
   closeSheet(true);
   dismissToast();
   clearUndo();
@@ -2389,6 +2479,27 @@ async function wipeEverything() {
 /* ============================================================
    DATA LOAD
    ============================================================ */
+function normalizeSpeed(list) {
+  const out = [];
+  (Array.isArray(list) ? list : []).forEach(item => {
+    if (!isRecord(item)) return;
+    const at = finiteNumber(item.at, 0);
+    const ping = finiteNumber(item.ping, NaN);
+    const down = finiteNumber(item.down, NaN);
+    const up = finiteNumber(item.up, NaN);
+    if (!(at > 0) || !Number.isFinite(ping) || !Number.isFinite(down) || !Number.isFinite(up)) return;
+    if (ping < 0 || down < 0 || up < 0) return;
+    out.push({
+      at: Math.round(at),
+      ping: Math.round(ping),
+      down: Math.round(Math.min(100000, down) * 10) / 10,
+      up: Math.round(Math.min(100000, up) * 10) / 10
+    });
+  });
+  out.sort((a, b) => b.at - a.at);
+  return out.slice(0, SPEED_HISTORY_LIMIT);
+}
+
 function applyState(state) {
   state = isRecord(state) ? state : {};
   const settingsRaw = state.settings;
@@ -2422,6 +2533,7 @@ function applyState(state) {
   Object.keys(S.snaps).forEach(login => { if (!allowed.has(login)) delete S.snaps[login]; });
   S.activity = normalizeActivity(state.activity).filter(e => allowed.has(e.login));
   S.profiles = normalizeProfiles(state.profiles);
+  S.speed = normalizeSpeed(state.speed);
   trimRetention();
 }
 
@@ -2446,7 +2558,7 @@ async function loadRegister(pass) {
     vaultSalt = '';
     state = {
       settings: read(K.settings, {}), accounts: read(K.accounts), cache: read(K.cache),
-      snaps: read(K.snaps), activity: read(K.activity), profiles: read(K.profiles, [])
+      snaps: read(K.snaps), activity: read(K.activity), profiles: read(K.profiles, []), speed: read(K.speed)
     };
   }
   applyState(state);
@@ -2539,7 +2651,7 @@ function registerEntries(state) {
   return [
     [K.accounts, state.accounts], [K.cache, state.cache],
     [K.snaps, state.snaps], [K.activity, state.activity],
-    [K.settings, state.settings], [K.profiles, state.profiles], [K.meta, S.meta]
+    [K.settings, state.settings], [K.profiles, state.profiles], [K.speed, state.speed], [K.meta, S.meta]
   ];
 }
 
@@ -2775,15 +2887,16 @@ async function requestPersistence() {
 /* ============================================================
    CHROME
    ============================================================ */
-const TITLES = { statement: 'Statement of accounts', activity: 'Activity', settings: 'Settings' };
+const TITLES = { statement: 'Statement of accounts', activity: 'Activity', speed: 'Internet speed', settings: 'Settings' };
 function setView(view) {
   if (!TITLES[view]) view = 'statement';
   S.view = view;
-  ['statement', 'activity', 'settings'].forEach(v => { $('#view-' + v).hidden = v !== view; });
+  ['statement', 'activity', 'speed', 'settings'].forEach(v => { $('#view-' + v).hidden = v !== view; });
   $$('.navbtn').forEach(b => b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'));
   const title = $('#viewTitle');
   title.textContent = TITLES[view];
   if (view === 'activity') renderFeed();
+  if (view === 'speed') renderSpeed();
   if (view === 'settings') renderSettings();
   if (view === 'statement') { renderCharts(); paintSeals(document); }
   $('#main').scrollTop = 0;
@@ -3954,6 +4067,7 @@ function renderAll() {
   renderScopeLabels();
   paintStaticSeals();
   if (S.view === 'statement') renderCharts();
+  if (S.view === 'speed') renderSpeed();
 }
 
 function firstRunMode() {
@@ -4807,19 +4921,21 @@ function persistedRegister() {
   const storedSnaps = read(K.snaps, null);
   const storedActivity = read(K.activity, null);
   const storedSettings = read(K.settings, null);
+  const storedSpeed = read(K.speed, null);
   const accounts = Array.isArray(storedAccounts) ? storedAccounts : S.accounts;
   const cache = storedCache && typeof storedCache === 'object' ? storedCache : S.cache;
   const snaps = storedSnaps && typeof storedSnaps === 'object' ? storedSnaps : S.snaps;
   const activity = Array.isArray(storedActivity) ? storedActivity : S.activity;
   const settings = storedSettings && typeof storedSettings === 'object' ? storedSettings : S.settings;
-  return { accounts, cache, snaps, activity, settings };
+  const speed = Array.isArray(storedSpeed) ? storedSpeed : S.speed;
+  return { accounts, cache, snaps, activity, settings, speed };
 }
 
 function registerSnapshot() {
   /* An encrypted register cannot be read back synchronously from disk; S is
      the decrypted source of truth while the vault is open. */
   if (S.vaultMode || S.registerUnsaved) {
-    return { accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, settings: S.settings, profiles: S.profiles };
+    return { accounts: S.accounts, cache: S.cache, snaps: S.snaps, activity: S.activity, settings: S.settings, profiles: S.profiles, speed: S.speed };
   }
   const stored = persistedRegister();
   stored.profiles = S.profiles;
@@ -4873,7 +4989,8 @@ async function importJSON(file) {
     applyState({
       settings: isRecord(data.settings) ? Object.assign({}, S.settings, data.settings) : S.settings,
       accounts, cache, snaps, activity,
-      profiles: data.profiles !== undefined ? normalizeProfiles(data.profiles) : S.profiles
+      profiles: data.profiles !== undefined ? normalizeProfiles(data.profiles) : S.profiles,
+      speed: data.speed !== undefined ? normalizeSpeed(data.speed) : S.speed
     });
     S.orgTried = {};
     S.query = ''; S.role = 'all'; S.feedAccount = 'all'; S.feedType = 'all';
@@ -4988,6 +5105,7 @@ async function loadRegisterProfile(id) {
   S.cache = cache;
   S.snaps = snaps;
   S.activity = activity;
+  if (profile.speed !== undefined) S.speed = normalizeSpeed(profile.speed);
   trimRetention();
   S.orgTried = {};
   S.query = ''; S.role = 'all'; S.feedAccount = 'all'; S.feedType = 'all';
@@ -5140,6 +5258,289 @@ function onKeydown(e) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
+/* ============================================================
+   SPEED TEST
+   ============================================================ */
+const SPEED_DOWN = 'https://speed.cloudflare.com/__down?bytes=25000000';
+const SPEED_PING = 'https://speed.cloudflare.com/__down?bytes=1000';
+const SPEED_UP = 'https://speed.cloudflare.com/__up';
+const SPEED_PING_RUNS = 5;
+const SPEED_DOWN_CAP_MS = 10000;
+const SPEED_UP_BYTES = 6 * 1024 * 1024;
+
+function speedMbps(bytes, ms) {
+  if (!(bytes > 0) || !(ms > 0)) return 0;
+  return (bytes * 8 / 1e6) / (ms / 1000);
+}
+function speedPct(mbps) {
+  if (!(mbps > 0)) return 0;
+  return Math.max(3, Math.min(100, Math.log10(1 + mbps) / Math.log10(1001) * 100));
+}
+function speedText(n, digits) {
+  return Number.isFinite(n) ? Number(n).toFixed(digits) : '\u2014';
+}
+function speedStatusText() {
+  const t = S.speedTest;
+  if (t.running) return t.phase === 'ping' ? 'Testing ping\u2026' : t.phase === 'download' ? 'Testing download\u2026' : 'Testing upload\u2026';
+  if (t.phase === 'done') return t.error || 'Done. Results are approximate.';
+  if (t.phase === 'stopped') return 'Stopped. No result was saved.';
+  if (t.phase === 'error') return t.error || 'The test failed.';
+  return 'Ready. A test takes about 20 seconds.';
+}
+function speedWhen(at) {
+  const d = new Date(at);
+  const same = d.toDateString() === new Date().toDateString();
+  return (same ? 'Today' : shortDate(d)) + ' \u00b7 ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+}
+function paintSpeed() {
+  const value = $('#speedValue');
+  if (!value) return;
+  const t = S.speedTest;
+  const latest = S.speed[0];
+  const idle = t.phase === 'idle';
+  const ping = idle ? (latest ? latest.ping : null) : t.ping;
+  const down = idle ? (latest ? latest.down : null) : t.down;
+  const up = idle ? (latest ? latest.up : null) : t.up;
+  $('#speedPing').textContent = ping == null ? '\u2014' : String(Math.round(ping));
+  $('#speedDown').textContent = down == null ? '\u2014' : speedText(down, 1);
+  $('#speedUp').textContent = up == null ? '\u2014' : speedText(up, 1);
+  let main;
+  let unit = 'Mbps';
+  if (idle) main = latest ? latest.down : null;
+  else if (t.phase === 'ping') { main = t.ping; unit = 'ms'; }
+  else if (t.phase === 'upload') main = t.up;
+  else main = t.down;
+  if (main == null && !idle && t.ping != null) { main = t.ping; unit = 'ms'; }
+  value.textContent = main == null ? '\u2014' : unit === 'ms' ? String(Math.round(main)) : speedText(main, 1);
+  $('#speedUnit').textContent = unit;
+  const pct = unit === 'Mbps' && main != null ? speedPct(main) : 0;
+  $('#speedArc').style.strokeDashoffset = String(100 - pct);
+}
+function renderSpeedControls() {
+  const start = $('#speedStart');
+  if (!start) return;
+  const t = S.speedTest;
+  start.disabled = !!t.running;
+  start.textContent = t.running ? 'Testing\u2026' : S.speed.length ? 'Test again' : 'Start test';
+  $('#speedStop').hidden = !t.running;
+  $('#speedClear').disabled = !!t.running || !S.speed.length;
+}
+function renderSpeedHistory() {
+  const host = $('#speedHistory');
+  if (!host) return;
+  const empty = $('#speedEmpty');
+  const head = $('#speedHistoryHead');
+  if (empty) empty.hidden = !!S.speed.length;
+  if (head) head.hidden = !S.speed.length;
+  host.innerHTML = S.speed.map(r =>
+    '<div class="speedrow" role="listitem">' +
+      '<span class="speedrow__when">' + speedWhen(r.at) + '</span>' +
+      '<span class="speedrow__fig"><b>' + Math.round(r.ping) + '</b><i>ms</i></span>' +
+      '<span class="speedrow__fig"><b>' + speedText(r.down, 1) + '</b><i>Mbps</i></span>' +
+      '<span class="speedrow__fig"><b>' + speedText(r.up, 1) + '</b><i>Mbps</i></span>' +
+    '</div>'
+  ).join('');
+  renderSpeedControls();
+}
+function renderSpeed() {
+  if (!$('#view-speed')) return;
+  paintSpeed();
+  renderSpeedHistory();
+  const status = $('#speedStatus');
+  if (status) status.textContent = speedStatusText();
+  renderSpeedControls();
+}
+async function speedPing(ctrl, onSample) {
+  const samples = [];
+  for (let i = 0; i < SPEED_PING_RUNS; i++) {
+    if (ctrl.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    const started = performance.now();
+    const res = await fetch(SPEED_PING, { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) throw new Error('The ping test failed with HTTP ' + res.status + '.');
+    await res.arrayBuffer();
+    const ms = performance.now() - started;
+    samples.push(ms);
+    if (onSample) onSample(ms);
+    await new Promise(resolve => setTimeout(resolve, 70));
+  }
+  samples.sort((a, b) => a - b);
+  return samples[Math.floor(samples.length / 2)];
+}
+async function speedDownload(ctrl, onProgress) {
+  const res = await fetch(SPEED_DOWN, { cache: 'no-store', signal: ctrl.signal });
+  if (!res.ok) throw new Error('The download test failed with HTTP ' + res.status + '.');
+  if (!res.body) throw new Error('This browser cannot stream the download test.');
+  const reader = res.body.getReader();
+  const started = performance.now();
+  let bytes = 0;
+  let painted = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    const now = performance.now();
+    if (onProgress && now - painted > 120) {
+      painted = now;
+      onProgress(speedMbps(bytes, now - started));
+    }
+    if (now - started >= SPEED_DOWN_CAP_MS) {
+      try { await reader.cancel(); } catch (e) {}
+      break;
+    }
+  }
+  const elapsed = performance.now() - started;
+  if (bytes < 10000) throw new Error('The download test returned too little data.');
+  return speedMbps(bytes, elapsed);
+}
+function speedUploadBody(size) {
+  const body = new Uint8Array(size);
+  for (let i = 0; i < size; i += 65536) {
+    crypto.getRandomValues(body.subarray(i, Math.min(size, i + 65536)));
+  }
+  return body;
+}
+function speedUpload(ctrl, onProgress) {
+  return new Promise((resolve, reject) => {
+    const body = speedUploadBody(SPEED_UP_BYTES);
+    const xhr = new XMLHttpRequest();
+    let started = 0;
+    let finished = false;
+    const clean = () => { ctrl.signal.removeEventListener('abort', abort); };
+    const fail = err => {
+      if (finished) return;
+      finished = true;
+      clean();
+      reject(err);
+    };
+    const abort = () => {
+      try { xhr.abort(); } catch (e) {}
+      fail(new DOMException('Aborted', 'AbortError'));
+    };
+    xhr.open('POST', SPEED_UP, true);
+    xhr.timeout = 20000;
+    xhr.upload.onloadstart = () => { started = performance.now(); };
+    xhr.upload.onprogress = e => {
+      const now = performance.now();
+      if (onProgress && started) onProgress(speedMbps(e.loaded, now - started));
+    };
+    xhr.onload = () => {
+      if (finished) return;
+      if (xhr.status < 200 || xhr.status >= 300) {
+        fail(new Error('The upload test failed with HTTP ' + xhr.status + '.'));
+        return;
+      }
+      finished = true;
+      clean();
+      const elapsed = Math.max(120, performance.now() - (started || performance.now()));
+      resolve(speedMbps(body.byteLength, elapsed));
+    };
+    xhr.onerror = () => fail(new Error('The upload test could not reach the server.'));
+    xhr.ontimeout = () => fail(new Error('The upload test timed out.'));
+    xhr.onabort = () => fail(new DOMException('Aborted', 'AbortError'));
+    ctrl.signal.addEventListener('abort', abort, { once: true });
+    started = performance.now();
+    try { xhr.send(body); }
+    catch (e) { fail(new Error('The upload test could not start.')); }
+  });
+}
+function speedErrorMessage(err) {
+  const message = err && err.message ? String(err.message) : '';
+  if (!message || /failed to fetch|load failed|network ?error|networkerror/i.test(message)) {
+    return 'The test could not reach speed.cloudflare.com. Check your connection, a content blocker or a firewall.';
+  }
+  return message;
+}
+async function addSpeedResult(result) {
+  const previous = S.speed;
+  S.speed = normalizeSpeed([result].concat(S.speed));
+  const saved = await writeTransaction([[K.speed, S.speed]]);
+  if (!saved) {
+    S.speed = previous;
+    S.speedTest.error = 'The result was not saved. Browser storage may be full, or another tab changed the register.';
+    notePersist(false);
+    return false;
+  }
+  S.speedTest.error = '';
+  clearStorageNotice();
+  return true;
+}
+async function startSpeedTest() {
+  if (S.speedTest.running) return;
+  if (!navigator.onLine) {
+    S.speedTest.phase = 'error';
+    S.speedTest.error = 'This browser is offline. Connect to the internet and try again.';
+    renderSpeed();
+    return;
+  }
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, 60000);
+  const t = S.speedTest;
+  Object.assign(t, { running: true, phase: 'ping', ping: null, down: null, up: null, ctrl, timer, error: '' });
+  renderSpeed();
+  try {
+    t.ping = await speedPing(ctrl, value => { t.ping = value; paintSpeed(); });
+    if (ctrl.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    t.phase = 'download';
+    t.down = null;
+    renderSpeed();
+    t.down = await speedDownload(ctrl, value => { t.down = value; paintSpeed(); });
+    if (ctrl.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    t.phase = 'upload';
+    t.up = null;
+    renderSpeed();
+    t.up = await speedUpload(ctrl, value => { t.up = value; paintSpeed(); });
+    clearTimeout(timer);
+    t.running = false;
+    t.ctrl = null;
+    t.phase = 'done';
+    t.error = '';
+    const saved = await addSpeedResult({ at: Date.now(), ping: t.ping, down: t.down, up: t.up });
+    renderSpeed();
+    if (!saved) {
+      announce('The speed result was measured, but the history was not saved.');
+    } else {
+      announce('Speed test finished. Download ' + speedText(t.down, 1) + ' megabits per second, upload ' + speedText(t.up, 1) + ' megabits per second, ping ' + Math.round(t.ping) + ' milliseconds.');
+    }
+  } catch (err) {
+    clearTimeout(timer);
+    t.running = false;
+    t.ctrl = null;
+    t.error = '';
+    if (timedOut) {
+      t.phase = 'error';
+      t.error = 'The test timed out after 60 seconds. Try again when the connection is stable.';
+    } else if (err && err.name === 'AbortError') {
+      t.phase = 'stopped';
+    } else {
+      t.phase = 'error';
+      t.error = speedErrorMessage(err);
+    }
+    renderSpeed();
+    announce(t.error || 'Speed test stopped.');
+  }
+}
+function stopSpeedTest() {
+  const t = S.speedTest;
+  if (t.running && t.ctrl) t.ctrl.abort();
+}
+async function clearSpeedHistory() {
+  if (!S.speed.length || S.speedTest.running) return;
+  if (!window.confirm('Clear all speed test history? This cannot be undone.')) return;
+  const previous = S.speed;
+  S.speed = [];
+  if (!await writeTransaction([[K.speed, []]])) {
+    S.speed = previous;
+    notePersist(false);
+    toast('The history could not be cleared.');
+    renderSpeed();
+    return;
+  }
+  clearStorageNotice();
+  renderSpeed();
+  announce('Speed test history cleared.');
+}
+
 function bindEvents() {
   $('#gateForm').addEventListener('submit', onGateSubmit);
   $('#setupPass').addEventListener('input', updatePassHint);
@@ -5160,6 +5561,9 @@ function bindEvents() {
   $('#resetCancel').addEventListener('click', () => { $('#gateReset').hidden = true; $('#gateForm').hidden = false; });
 
   $$('.navbtn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  $('#speedStart').addEventListener('click', startSpeedTest);
+  $('#speedStop').addEventListener('click', stopSpeedTest);
+  $('#speedClear').addEventListener('click', clearSpeedHistory);
   $('#lockBtn').addEventListener('click', lockRegister);
   $('#syncAllBtn').addEventListener('click', () => syncAll());
   $('#firstRunBtn').addEventListener('click', () => {
